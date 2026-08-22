@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HistoryRouteImport } from './routes/history'
 import { Route as InterviewRouteImport } from './routes/interview'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -17,10 +18,20 @@ import { Route as ResumeAnalyzerRouteImport } from './routes/resume-analyzer'
 import { Route as ResumeResultsRouteImport } from './routes/resume-results'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as InterviewIndexRouteImport } from './routes/interview.index'
+import { Route as InterviewMcqRouteImport } from './routes/interview.mcq'
+import { Route as InterviewMcqResultRouteImport } from './routes/interview.mcq-result'
+import { Route as InterviewQuestionsRouteImport } from './routes/interview.questions'
+import { Route as InterviewVideoRouteImport } from './routes/interview.video'
+import { Route as InterviewVideoResultRouteImport } from './routes/interview.video-result'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InterviewRoute = InterviewRouteImport.update({
@@ -58,71 +69,133 @@ const InterviewIndexRoute = InterviewIndexRouteImport.update({
   path: '/',
   getParentRoute: () => InterviewRoute,
 } as any)
+const InterviewMcqRoute = InterviewMcqRouteImport.update({
+  id: '/mcq',
+  path: '/mcq',
+  getParentRoute: () => InterviewRoute,
+} as any)
+const InterviewMcqResultRoute = InterviewMcqResultRouteImport.update({
+  id: '/mcq-result',
+  path: '/mcq-result',
+  getParentRoute: () => InterviewRoute,
+} as any)
+const InterviewQuestionsRoute = InterviewQuestionsRouteImport.update({
+  id: '/questions',
+  path: '/questions',
+  getParentRoute: () => InterviewRoute,
+} as any)
+const InterviewVideoRoute = InterviewVideoRouteImport.update({
+  id: '/video',
+  path: '/video',
+  getParentRoute: () => InterviewRoute,
+} as any)
+const InterviewVideoResultRoute = InterviewVideoResultRouteImport.update({
+  id: '/video-result',
+  path: '/video-result',
+  getParentRoute: () => InterviewRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/history': typeof HistoryRoute
   '/interview': typeof InterviewRouteWithChildren
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/resume-analyzer': typeof ResumeAnalyzerRoute
   '/resume-results': typeof ResumeResultsRoute
   '/signup': typeof SignupRoute
+  '/interview/mcq': typeof InterviewMcqRoute
+  '/interview/mcq-result': typeof InterviewMcqResultRoute
+  '/interview/questions': typeof InterviewQuestionsRoute
+  '/interview/video': typeof InterviewVideoRoute
+  '/interview/video-result': typeof InterviewVideoResultRoute
   '/interview/': typeof InterviewIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/history': typeof HistoryRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/resume-analyzer': typeof ResumeAnalyzerRoute
   '/resume-results': typeof ResumeResultsRoute
   '/signup': typeof SignupRoute
+  '/interview/mcq': typeof InterviewMcqRoute
+  '/interview/mcq-result': typeof InterviewMcqResultRoute
+  '/interview/questions': typeof InterviewQuestionsRoute
+  '/interview/video': typeof InterviewVideoRoute
+  '/interview/video-result': typeof InterviewVideoResultRoute
   '/interview': typeof InterviewIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/history': typeof HistoryRoute
   '/interview': typeof InterviewRouteWithChildren
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/resume-analyzer': typeof ResumeAnalyzerRoute
   '/resume-results': typeof ResumeResultsRoute
   '/signup': typeof SignupRoute
+  '/interview/mcq': typeof InterviewMcqRoute
+  '/interview/mcq-result': typeof InterviewMcqResultRoute
+  '/interview/questions': typeof InterviewQuestionsRoute
+  '/interview/video': typeof InterviewVideoRoute
+  '/interview/video-result': typeof InterviewVideoResultRoute
   '/interview/': typeof InterviewIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/history'
     | '/interview'
     | '/login'
     | '/profile'
     | '/resume-analyzer'
     | '/resume-results'
     | '/signup'
+    | '/interview/mcq'
+    | '/interview/mcq-result'
+    | '/interview/questions'
+    | '/interview/video'
+    | '/interview/video-result'
     | '/interview/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/history'
     | '/login'
     | '/profile'
     | '/resume-analyzer'
     | '/resume-results'
     | '/signup'
+    | '/interview/mcq'
+    | '/interview/mcq-result'
+    | '/interview/questions'
+    | '/interview/video'
+    | '/interview/video-result'
     | '/interview'
   id:
     | '__root__'
     | '/'
+    | '/history'
     | '/interview'
     | '/login'
     | '/profile'
     | '/resume-analyzer'
     | '/resume-results'
     | '/signup'
+    | '/interview/mcq'
+    | '/interview/mcq-result'
+    | '/interview/questions'
+    | '/interview/video'
+    | '/interview/video-result'
     | '/interview/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HistoryRoute: typeof HistoryRoute
   InterviewRoute: typeof InterviewRouteWithChildren
   LoginRoute: typeof LoginRoute
   ProfileRoute: typeof ProfileRoute
@@ -138,6 +211,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/interview': {
@@ -189,14 +269,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InterviewIndexRouteImport
       parentRoute: typeof InterviewRoute
     }
+    '/interview/mcq': {
+      id: '/interview/mcq'
+      path: '/mcq'
+      fullPath: '/interview/mcq'
+      preLoaderRoute: typeof InterviewMcqRouteImport
+      parentRoute: typeof InterviewRoute
+    }
+    '/interview/mcq-result': {
+      id: '/interview/mcq-result'
+      path: '/mcq-result'
+      fullPath: '/interview/mcq-result'
+      preLoaderRoute: typeof InterviewMcqResultRouteImport
+      parentRoute: typeof InterviewRoute
+    }
+    '/interview/questions': {
+      id: '/interview/questions'
+      path: '/questions'
+      fullPath: '/interview/questions'
+      preLoaderRoute: typeof InterviewQuestionsRouteImport
+      parentRoute: typeof InterviewRoute
+    }
+    '/interview/video': {
+      id: '/interview/video'
+      path: '/video'
+      fullPath: '/interview/video'
+      preLoaderRoute: typeof InterviewVideoRouteImport
+      parentRoute: typeof InterviewRoute
+    }
+    '/interview/video-result': {
+      id: '/interview/video-result'
+      path: '/video-result'
+      fullPath: '/interview/video-result'
+      preLoaderRoute: typeof InterviewVideoResultRouteImport
+      parentRoute: typeof InterviewRoute
+    }
   }
 }
 
 interface InterviewRouteChildren {
+  InterviewMcqRoute: typeof InterviewMcqRoute
+  InterviewMcqResultRoute: typeof InterviewMcqResultRoute
+  InterviewQuestionsRoute: typeof InterviewQuestionsRoute
+  InterviewVideoRoute: typeof InterviewVideoRoute
+  InterviewVideoResultRoute: typeof InterviewVideoResultRoute
   InterviewIndexRoute: typeof InterviewIndexRoute
 }
 
 const InterviewRouteChildren: InterviewRouteChildren = {
+  InterviewMcqRoute: InterviewMcqRoute,
+  InterviewMcqResultRoute: InterviewMcqResultRoute,
+  InterviewQuestionsRoute: InterviewQuestionsRoute,
+  InterviewVideoRoute: InterviewVideoRoute,
+  InterviewVideoResultRoute: InterviewVideoResultRoute,
   InterviewIndexRoute: InterviewIndexRoute,
 }
 
@@ -206,6 +331,7 @@ const InterviewRouteWithChildren = InterviewRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HistoryRoute: HistoryRoute,
   InterviewRoute: InterviewRouteWithChildren,
   LoginRoute: LoginRoute,
   ProfileRoute: ProfileRoute,

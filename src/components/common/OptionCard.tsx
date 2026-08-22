@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, type LinkProps } from "@tanstack/react-router";
 import { ArrowRight, type LucideIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -17,9 +17,10 @@ export function OptionCard({
   title: string;
   description: string;
   meta: string[];
-  to: string;
+  to: LinkProps["to"];
   cta?: string;
 }) {
+
   return (
     <Card className="lift-hover flex h-full flex-col">
       <CardHeader>

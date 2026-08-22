@@ -44,12 +44,13 @@ const typeIcon: Record<HistoryEntry["type"], typeof FileText> = {
   Video: Video,
 };
 
-const resultPath: Record<HistoryEntry["type"], string> = {
+const resultPath = {
   Resume: "/resume-results",
   Questions: "/interview/questions",
   MCQ: "/interview/mcq-result",
   Video: "/interview/video-result",
-};
+} as const;
+
 
 const filters = ["All", "Resume", "MCQ", "Video", "Questions"] as const;
 
