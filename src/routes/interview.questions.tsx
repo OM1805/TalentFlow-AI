@@ -31,7 +31,7 @@ export const Route = createFileRoute("/interview/questions")({
         content:
           "Browse likely interview questions for your role with hints and answer structures. Optional and self-paced.",
       },
-      { property: "og:title", content: "Interview questions — CareerPilot AI" },
+      { property: "og:title", content: "Interview questions — ProofRead.career" },
       {
         property: "og:description",
         content: "Behavioural, role-specific and situational questions with answer hints.",

@@ -23,7 +23,7 @@ export function SiteHeader() {
             <ScanLine className="size-5" />
           </span>
           <span className="font-display text-base font-semibold tracking-tight">
-            CareerPilot<span className="text-primary"> AI</span>
+            ProofRead<span className="text-primary">.career</span>
           </span>
         </Link>
 

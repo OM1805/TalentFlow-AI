@@ -27,7 +27,7 @@ export const Route = createFileRoute("/history")({
         content:
           "Every resume analysis, question set, MCQ test and video practice session you have run, in one list.",
       },
-      { property: "og:title", content: "History — CareerPilot AI" },
+      { property: "og:title", content: "History — ProofRead.career" },
       {
         property: "og:description",
         content: "Revisit past resume reports and interview practice sessions.",

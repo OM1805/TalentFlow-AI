@@ -27,7 +27,7 @@ export const Route = createFileRoute("/resume-analyzer")({
         content:
           "Upload a PDF or DOCX resume, optionally name a target role, and get an ATS readiness report.",
       },
-      { property: "og:title", content: "Resume Analyzer — CareerPilot AI" },
+      { property: "og:title", content: "Resume Analyzer — ProofRead.career" },
       {
         property: "og:description",
         content: "Upload a PDF or DOCX resume and receive an ATS readiness report with fixes.",
