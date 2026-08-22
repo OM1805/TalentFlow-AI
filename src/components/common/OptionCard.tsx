@@ -17,7 +17,7 @@ export function OptionCard({
   title: string;
   description: string;
   meta: string[];
-  to: LinkProps["to"];
+  to: NonNullable<LinkProps["to"]>;
   cta?: string;
 }) {
 
