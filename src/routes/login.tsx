@@ -12,9 +12,9 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Log in — CareerPilot AI" },
+      { title: "Log in — ProofRead.career" },
       { name: "description", content: "Log in to review your resume analyses and interview practice history." },
-      { property: "og:title", content: "Log in — CareerPilot AI" },
+      { property: "og:title", content: "Log in — ProofRead.career" },
       { property: "og:description", content: "Access your saved resume reports and interview practice sessions." },
     ],
   }),
@@ -27,7 +27,7 @@ function LoginPage() {
 
   return (
     <PageShell className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-16 sm:px-6">
-      <h1 className="mb-6 text-center text-2xl font-semibold">Log in to CareerPilot AI</h1>
+      <h1 className="mb-6 text-center text-2xl font-semibold">Log in to ProofRead.career</h1>
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Welcome back</CardTitle>

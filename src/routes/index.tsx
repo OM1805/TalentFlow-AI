@@ -20,13 +20,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "CareerPilot AI — Resume Analyzer & Interview Coach" },
+      { title: "ProofRead.career — Resume Analyzer & Interview Coach" },
       {
         name: "description",
         content:
           "Check your resume against ATS rules and rehearse interviews with question sets, timed MCQ tests and video practice — for every profession.",
       },
-      { property: "og:title", content: "CareerPilot AI — Resume Analyzer & Interview Coach" },
+      { property: "og:title", content: "ProofRead.career — Resume Analyzer & Interview Coach" },
       {
         property: "og:description",
         content:

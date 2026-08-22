@@ -18,7 +18,7 @@ export const Route = createFileRoute("/interview/video-result")({
         content:
           "Review your video interview practice: delivery scores, transcript placeholder and feedback notes.",
       },
-      { property: "og:title", content: "Video interview result — CareerPilot AI" },
+      { property: "og:title", content: "Video interview result — ProofRead.career" },
       {
         property: "og:description",
         content: "Delivery metrics, transcript placeholder and feedback from your practice session.",
