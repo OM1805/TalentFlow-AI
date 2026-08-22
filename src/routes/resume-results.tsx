@@ -31,7 +31,7 @@ export const Route = createFileRoute("/resume-results")({
         content:
           "Your ATS score, strengths, mistakes, missing information, suggestions and an improved resume draft.",
       },
-      { property: "og:title", content: "Resume analysis results — ProofRead.career" },
+      { property: "og:title", content: "Resume analysis results — CareerPilot AI" },
       {
         property: "og:description",
         content: "Before and after ATS scores plus a rewritten resume draft.",

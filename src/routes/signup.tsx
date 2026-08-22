@@ -19,12 +19,12 @@ import { careerFields } from "@/lib/mock-data";
 export const Route = createFileRoute("/signup")({
   head: () => ({
     meta: [
-      { title: "Create an account — ProofRead.career" },
+      { title: "Create an account — CareerPilot AI" },
       {
         name: "description",
         content: "Sign up to analyze your resume and practise interviews for any career field.",
       },
-      { property: "og:title", content: "Create an account — ProofRead.career" },
+      { property: "og:title", content: "Create an account — CareerPilot AI" },
       {
         property: "og:description",
         content: "Free account for ATS resume checks and optional interview practice.",
@@ -39,7 +39,7 @@ function SignupPage() {
 
   return (
     <PageShell className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-16 sm:px-6">
-      <h1 className="mb-6 text-center text-2xl font-semibold">Create your ProofRead.career account</h1>
+      <h1 className="mb-6 text-center text-2xl font-semibold">Create your CareerPilot AI account</h1>
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Create your account</CardTitle>

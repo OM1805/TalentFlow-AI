@@ -22,12 +22,12 @@ import { careerFields, mockProfile } from "@/lib/mock-data";
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "Your profile — ProofRead.career" },
+      { title: "Your profile — CareerPilot AI" },
       {
         name: "description",
         content: "Manage your name, career field, target role and experience level.",
       },
-      { property: "og:title", content: "Your profile — ProofRead.career" },
+      { property: "og:title", content: "Your profile — CareerPilot AI" },
       {
         property: "og:description",
         content: "Keep your career details current so feedback matches your field.",

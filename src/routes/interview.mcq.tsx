@@ -31,7 +31,7 @@ export const Route = createFileRoute("/interview/mcq")({
         content:
           "A timed multiple-choice knowledge check: 15 questions, 10 minutes, scored when you submit.",
       },
-      { property: "og:title", content: "MCQ test — ProofRead.career" },
+      { property: "og:title", content: "MCQ test — CareerPilot AI" },
       {
         property: "og:description",
         content: "15 placeholder questions with a 10-minute timer and a score at the end.",

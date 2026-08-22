@@ -16,7 +16,7 @@ export const Route = createFileRoute("/interview/mcq-result")({
         name: "description",
         content: "Your multiple-choice test score, accuracy, time taken and a topic breakdown.",
       },
-      { property: "og:title", content: "MCQ test result — ProofRead.career" },
+      { property: "og:title", content: "MCQ test result — CareerPilot AI" },
       { property: "og:description", content: "Score, accuracy and topic-level breakdown of your test." },
     ],
   }),
