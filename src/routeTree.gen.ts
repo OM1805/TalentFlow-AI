@@ -10,13 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as InterviewRouteImport } from './routes/interview'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ResumeAnalyzerRouteImport } from './routes/resume-analyzer'
+import { Route as ResumeResultsRouteImport } from './routes/resume-results'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as InterviewIndexRouteImport } from './routes/interview.index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InterviewRoute = InterviewRouteImport.update({
+  id: '/interview',
+  path: '/interview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -29,43 +38,96 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResumeAnalyzerRoute = ResumeAnalyzerRouteImport.update({
+  id: '/resume-analyzer',
+  path: '/resume-analyzer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResumeResultsRoute = ResumeResultsRouteImport.update({
+  id: '/resume-results',
+  path: '/resume-results',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InterviewIndexRoute = InterviewIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InterviewRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/interview': typeof InterviewRouteWithChildren
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
+  '/resume-analyzer': typeof ResumeAnalyzerRoute
+  '/resume-results': typeof ResumeResultsRoute
   '/signup': typeof SignupRoute
+  '/interview/': typeof InterviewIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
+  '/resume-analyzer': typeof ResumeAnalyzerRoute
+  '/resume-results': typeof ResumeResultsRoute
   '/signup': typeof SignupRoute
+  '/interview': typeof InterviewIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/interview': typeof InterviewRouteWithChildren
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
+  '/resume-analyzer': typeof ResumeAnalyzerRoute
+  '/resume-results': typeof ResumeResultsRoute
   '/signup': typeof SignupRoute
+  '/interview/': typeof InterviewIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/profile' | '/signup'
+  fullPaths:
+    | '/'
+    | '/interview'
+    | '/login'
+    | '/profile'
+    | '/resume-analyzer'
+    | '/resume-results'
+    | '/signup'
+    | '/interview/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/profile' | '/signup'
-  id: '__root__' | '/' | '/login' | '/profile' | '/signup'
+  to:
+    | '/'
+    | '/login'
+    | '/profile'
+    | '/resume-analyzer'
+    | '/resume-results'
+    | '/signup'
+    | '/interview'
+  id:
+    | '__root__'
+    | '/'
+    | '/interview'
+    | '/login'
+    | '/profile'
+    | '/resume-analyzer'
+    | '/resume-results'
+    | '/signup'
+    | '/interview/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  InterviewRoute: typeof InterviewRouteWithChildren
   LoginRoute: typeof LoginRoute
   ProfileRoute: typeof ProfileRoute
+  ResumeAnalyzerRoute: typeof ResumeAnalyzerRoute
+  ResumeResultsRoute: typeof ResumeResultsRoute
   SignupRoute: typeof SignupRoute
 }
 
@@ -76,6 +138,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/interview': {
+      id: '/interview'
+      path: '/interview'
+      fullPath: '/interview'
+      preLoaderRoute: typeof InterviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -92,6 +161,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/resume-analyzer': {
+      id: '/resume-analyzer'
+      path: '/resume-analyzer'
+      fullPath: '/resume-analyzer'
+      preLoaderRoute: typeof ResumeAnalyzerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resume-results': {
+      id: '/resume-results'
+      path: '/resume-results'
+      fullPath: '/resume-results'
+      preLoaderRoute: typeof ResumeResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
@@ -99,13 +182,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/interview/': {
+      id: '/interview/'
+      path: '/'
+      fullPath: '/interview/'
+      preLoaderRoute: typeof InterviewIndexRouteImport
+      parentRoute: typeof InterviewRoute
+    }
   }
 }
 
+interface InterviewRouteChildren {
+  InterviewIndexRoute: typeof InterviewIndexRoute
+}
+
+const InterviewRouteChildren: InterviewRouteChildren = {
+  InterviewIndexRoute: InterviewIndexRoute,
+}
+
+const InterviewRouteWithChildren = InterviewRoute._addFileChildren(
+  InterviewRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  InterviewRoute: InterviewRouteWithChildren,
   LoginRoute: LoginRoute,
   ProfileRoute: ProfileRoute,
+  ResumeAnalyzerRoute: ResumeAnalyzerRoute,
+  ResumeResultsRoute: ResumeResultsRoute,
   SignupRoute: SignupRoute,
 }
 export const routeTree = rootRouteImport
