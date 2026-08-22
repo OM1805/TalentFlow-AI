@@ -19,7 +19,7 @@ export const Route = createFileRoute("/interview/video")({
         content:
           "Practise answering interview questions on camera with a recording state, mic status and on-screen prompts.",
       },
-      { property: "og:title", content: "Video interview practice — ProofRead.career" },
+      { property: "og:title", content: "Video interview practice — CareerPilot AI" },
       {
         property: "og:description",
         content: "Camera preview, microphone status and question prompts for spoken practice.",

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/interview/")({
         content:
           "Optional interview practice: curated question sets, a timed 15-question MCQ test, or a video interview simulation.",
       },
-      { property: "og:title", content: "Interview preparation — ProofRead.career" },
+      { property: "og:title", content: "Interview preparation — CareerPilot AI" },
       {
         property: "og:description",
         content: "Three optional practice modes: questions, timed MCQ test, or video interview.",
