@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Mock Interview — Technical & Behavioral Assessment</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/vendor/supabase.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #111827;
+      --card-subtle: #162032;
+      --border: #1e293b;
+      --border-focus: #3b82f6;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-disabled: #1e3a8a;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --warning-glow: rgba(245, 158, 11, 0.25);
+      --destructive: #ef4444;
+      --destructive-bg: rgba(239, 68, 68, 0.12);
+      --destructive-glow: rgba(239, 68, 68, 0.35);
+      --info-blue: #38bdf8;
+      --info-blue-bg: rgba(56, 189, 248, 0.12);
+      --badge-bg: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--info-blue);
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .brand-badge span.pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--info-blue);
+      box-shadow: 0 0 8px var(--info-blue);
+    }
+
+    header h1 {
+      font-size: 2.15rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.4rem;
+      background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Tabs */
+    .tab-group {
+      display: flex;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.35rem;
+      gap: 0.35rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--card-bg);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+    }
+
+    /* Form controls */
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 640px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus, textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 140px;
+      font-family: inherit;
+      line-height: 1.6;
+    }
+
+    .help-text {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 0.4rem;
+    }
+
+    /* Buttons */
+    .primary-btn {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 0.6rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+      margin-top: 0.5rem;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+    }
+
+    .primary-btn:disabled {
+      background: var(--primary-disabled);
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Loading Indicator */
+    .loading-container {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 1.25rem;
+      margin-top: 1rem;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      color: var(--info-blue);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(56, 189, 248, 0.2);
+      border-top-color: var(--info-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Error Banner */
+    .error-banner {
+      display: none;
+      padding: 1rem 1.25rem;
+      margin-top: 1.25rem;
+      background: var(--destructive-bg);
+      border: 1px solid var(--destructive);
+      border-radius: 0.6rem;
+      color: #fca5a5;
+      font-size: 0.9rem;
+    }
+
+    /* -------------------------------------------------------------
+       STEP 8B: INTERVIEW ROOM TWO-COLUMN LAYOUT
+       ------------------------------------------------------------- */
+    #interview-section {
+      display: none;
+    }
+
+    .interview-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .interview-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Column: Camera Panel */
+    .camera-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .camera-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .camera-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+    }
+
+    .status-green {
+      color: var(--success);
+      background: var(--success-bg);
+      border-color: rgba(168, 185, 129, 0.3);
+    }
+
+    .status-blue {
+      color: var(--info-blue);
+      background: var(--info-blue-bg);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .status-gray {
+      color: var(--text-dim);
+      background: var(--card-subtle);
+    }
+
+    .status-red {
+      color: var(--destructive);
+      background: var(--destructive-bg);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    /* Video Wrapper */
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .video-wrapper.warning-level-0 {
+      border-color: var(--border);
+      box-shadow: none;
+    }
+
+    .video-wrapper.warning-level-1 {
+      border-color: var(--warning);
+      box-shadow: 0 0 20px var(--warning-glow);
+    }
+
+    .video-wrapper.warning-level-2 {
+      border-color: var(--destructive);
+      box-shadow: 0 0 25px var(--destructive-glow);
+    }
+
+    video#webcam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+
+    /* Video Overlays */
+    .video-top-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .overlay-badge-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .badge-pill.status-green {
+      color: #34d399;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-pill.status-yellow {
+      color: #fbbf24;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-pill.status-red {
+      color: #f87171;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .badge-pill.status-blue {
+      color: #38bdf8;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-pill.status-gray {
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .monitor-notice {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      padding: 0.4rem 0.65rem;
+      border-radius: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      display: none;
+      z-index: 10;
+      text-align: center;
+    }
+
+    .monitor-notice.visible {
+      display: block;
+    }
+
+    .monitor-notice.warning {
+      background: rgba(245, 158, 11, 0.9);
+      color: #000;
+    }
+
+    /* Camera Status Metrics */
+    .cam-metrics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem 1rem;
+    }
+
+    .cam-metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .cam-metric-label {
+      color: var(--text-dim);
+    }
+
+    .cam-metric-val {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Privacy Note */
+    .privacy-micro {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    /* Right Column: Question & Answer Controls */
+    .interview-main {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Question Card */
+    .question-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .question-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #2563eb, #38bdf8);
+    }
+
+    .question-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .question-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--info-blue);
+      background: var(--info-blue-bg);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .question-category {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+    }
+
+    .question-text {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Recording Controls Card */
+    .recording-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .recording-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .record-btn {
+      padding: 0.85rem 1.5rem;
+      border: none;
+      border-radius: 0.6rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      transition: all 0.2s ease;
+    }
+
+    .record-idle {
+      background: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+    }
+
+    .record-idle:hover:not(:disabled) {
+      background: #b91c1c;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
+    }
+
+    .record-active {
+      background: #4b5563;
+      color: #ffffff;
+      border: 1px solid #6b7280;
+    }
+
+    .recording-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      display: none;
+      animation: pulse-red 1s infinite;
+    }
+
+    @keyframes pulse-red {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .recording-timer {
+      font-family: monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f87171;
+      display: none;
+    }
+
+    .recording-status {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    /* Transcript Card */
+    .transcript-card {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--info-blue);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .transcript-content {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.6;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 1rem 1.25rem;
+      font-style: italic;
+    }
+
+    /* Evaluation Card */
+    .eval-card {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .eval-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+
+    .overall-score-tag {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--success);
+      background: var(--success-bg);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 0.3rem 0.9rem;
+      border-radius: 0.5rem;
+    }
+
+    .eval-scores-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 680px) {
+      .eval-scores-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .eval-score-item {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+    }
+
+    .score-label {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-bottom: 0.25rem;
+    }
+
+    .score-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .score-max {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      font-weight: normal;
+      margin-left: 2px;
+    }
+
+    .score-bar-bg {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      margin-top: 0.4rem;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .feedback-section {
+      margin-top: 1.25rem;
+    }
+
+    .feedback-subtitle {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .feedback-list {
+      padding-left: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    .feedback-list li {
+      margin-bottom: 0.35rem;
+    }
+
+    .better-answer-box {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--info-blue);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Verdict, Confidence & Keyword Elements */
+    .verdict-box {
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 0.6rem;
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+      color: #e0f2fe;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      line-height: 1.5;
+    }
+
+    .verdict-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background: var(--primary);
+      color: #ffffff;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .delivery-score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .delivery-score-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .delivery-score-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .delivery-score-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      flex-wrap: wrap;
+    }
+
+    .delivery-score-meta span {
+      background: var(--card-bg);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .keyword-chips-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+
+    .keyword-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+      border-radius: 9999px;
+    }
+
+    .missing-points-list {
+      padding-left: 1.25rem;
+      font-size: 0.9rem;
+      color: #fca5a5;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    .missing-points-list li {
+      margin-bottom: 0.35rem;
+    }
+
+    /* Action Controls (Next Question) */
+    .action-controls {
+      display: none;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+
+    .next-btn {
+      padding: 0.9rem 1.75rem;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 0.6rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .next-btn.btn-complete {
+      background: var(--success);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    }
+
+    .next-btn.btn-complete:hover {
+      background: #059669;
+    }
+
+    /* Final Report Styles */
+    .report-card {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .report-header {
+      text-align: center;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .report-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.85rem;
+      background: var(--success-bg);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .report-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.35rem;
+    }
+
+    .report-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Report Hero Grid */
+    .report-hero-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 860px) {
+      .report-hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .overall-score-card {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.75rem;
+    }
+
+    .overall-score-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .overall-score-value {
+      display: flex;
+      align-items: baseline;
+      gap: 0.35rem;
+    }
+
+    .overall-score-value .score-number {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .overall-score-value .score-max {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .score-rating-pill {
+      display: inline-block;
+      padding: 0.35rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .dimensions-card {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card-subtitle {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dimensions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .dimensions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dimension-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .dim-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .dim-header .dim-val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dim-bar-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .dim-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.6s ease-out;
+    }
+
+    /* Feedback Grid */
+    .report-feedback-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .feedback-card {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+
+    .feedback-card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 0.85rem;
+    }
+
+    .feedback-card-header.text-green { color: #34d399; }
+    .feedback-card-header.text-yellow { color: #fbbf24; }
+    .feedback-card-header.text-blue { color: #38bdf8; }
+
+    .ai-summary-text {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .strengths-improvements-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 768px) {
+      .strengths-improvements-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .report-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin: 0;
+      padding: 0;
+    }
+
+    .report-list li {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.45;
+      position: relative;
+      padding-left: 1.25rem;
+    }
+
+    .strengths-card .report-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0.2rem;
+      color: #34d399;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .improvements-card .report-list li::before {
+      content: "!";
+      position: absolute;
+      left: 0.25rem;
+      color: #fbbf24;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .next-steps-card .report-list li::before {
+      content: "→";
+      position: absolute;
+      left: 0.2rem;
+      color: #38bdf8;
+      font-size: 0.9rem;
+    }
+
+    /* Questions Review */
+    .questions-review-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .report-questions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .question-review-card {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .q-review-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .q-review-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .q-review-text {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.45;
+    }
+
+    .q-review-transcript-box {
+      background: rgba(0, 0, 0, 0.25);
+      border-left: 3px solid var(--border-focus);
+      padding: 0.6rem 0.85rem;
+      border-radius: 0 0.4rem 0.4rem 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .q-review-scores-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .score-mini-pill {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 0.35rem;
+      color: var(--text-muted);
+    }
+
+    .score-mini-pill strong {
+      color: #ffffff;
+    }
+
+    .q-review-feedback {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 700px) {
+      .q-review-feedback {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .q-review-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .q-review-col-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .q-review-col-title.green { color: #34d399; }
+    .q-review-col-title.yellow { color: #fbbf24; }
+
+    .q-review-better-answer {
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px dashed rgba(56, 189, 248, 0.25);
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .q-review-better-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--info-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Report Actions */
+    .report-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      padding-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .app-container {
+        max-width: 100% !important;
+      }
+      header, footer, .report-actions, #setup-section, #interview-section {
+        display: none !important;
+      }
+      .card, .feedback-card, .question-review-card, .overall-score-card, .dimensions-card {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+      .report-title, .overall-score-value .score-number, .q-review-text {
+        color: #000000 !important;
+      }
+      .q-review-transcript-box {
+        background: #f5f5f5 !important;
+        color: #333333 !important;
+      }
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    footer a {
+      color: var(--info-blue);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation -->
+    <nav class="top-nav" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">
+      <a href="/interview.html" style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.15rem; color: #ffffff; text-decoration: none;">
+        <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--info-blue); box-shadow: 0 0 10px var(--info-blue);"></span>
+        TalentFlow AI
+      </a>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <a href="/interview.html" style="color: #ffffff; text-decoration: none; font-size: 0.9rem; font-weight: 600;">Mock Interview</a>
+        <a href="/history.html" style="color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500;">History</a>
+      </div>
+    </nav>
+
+    <!-- Header -->
+    <header>
+      <div class="brand-badge">
+        <span class="pulse-dot"></span>
+        TalentFlow AI • Mock Interview
+      </div>
+      <h1>Interview Simulator</h1>
+      <p>Practice role-specific and resume-grounded technical interviews with real-time AI evaluation.</p>
+    </header>
+
+    <!-- SETUP SECTION -->
+    <section id="setup-section" class="card">
+      <div class="tab-group" role="tablist">
+        <button id="tab-role" class="tab-btn active" role="tab" type="button">
+          Role-Based Interview
+        </button>
+        <button id="tab-resume" class="tab-btn" role="tab" type="button">
+          Resume-Based Interview
+        </button>
+      </div>
+
+      <!-- Role-Based Fields -->
+      <div id="role-fields">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="role-select">Target Role</label>
+            <select id="role-select">
+              <option value="Frontend Developer" selected>Frontend Developer</option>
+              <option value="Backend Developer">Backend Developer</option>
+              <option value="Full Stack Developer">Full Stack Developer</option>
+              <option value="Software Engineer">Software Engineer</option>
+              <option value="Data Analyst">Data Analyst</option>
+              <option value="Data Scientist">Data Scientist</option>
+              <option value="Product Manager">Product Manager</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="experience-select">Experience Level</label>
+            <select id="experience-select">
+              <option value="Fresher">Fresher (0 years)</option>
+              <option value="Junior">Junior (1–2 years)</option>
+              <option value="Mid-Level" selected>Mid-Level (3–5 years)</option>
+              <option value="Senior">Senior (5+ years)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="other-role-group" class="form-group" style="display: none;">
+          <label for="custom-role-input">Specify Custom Role</label>
+          <input type="text" id="custom-role-input" placeholder="e.g. Cloud DevOps Engineer, Mobile Developer" maxlength="100">
+        </div>
+      </div>
+
+      <!-- Resume-Based Fields -->
+      <div id="resume-fields" style="display: none;">
+        <div id="resume-autoload-notice" style="display: none; margin-bottom: 0.85rem; padding: 0.65rem 0.85rem; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; font-size: 0.85rem; color: #93c5fd; align-items: center; justify-content: space-between; gap: 0.5rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <span id="resume-autoload-text" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Auto-loaded parsed text from analyzed resume</span>
+          </div>
+          <button type="button" id="resume-clear-btn" style="background: transparent; border: none; color: #cbd5e1; cursor: pointer; font-size: 0.75rem; text-decoration: underline; padding: 0 4px; flex-shrink: 0;">Clear</button>
+        </div>
+        <div class="form-group">
+          <label for="resume-text">Paste Resume Text</label>
+          <textarea id="resume-text" placeholder="Paste your resume content here (experience, skills, projects, education)..."></textarea>
+          <div class="help-text">AI generates questions strictly grounded in your provided resume details.</div>
+        </div>
+      </div>
+
+      <!-- Start Button -->
+      <button id="start-interview-btn" class="primary-btn" type="button">
+        Start Interview
+      </button>
+
+      <!-- Loading State -->
+      <div id="loading-indicator" class="loading-container">
+        <div class="spinner"></div>
+        <span class="loading-text">Generating your interview questions...</span>
+      </div>
+
+      <!-- Error Message -->
+      <div id="error-message" class="error-banner"></div>
+    </section>
+
+    <!-- STEP 8B INTERVIEW ROOM -->
+    <section id="interview-section">
+      <!-- Error banner for interview room -->
+      <div id="interview-error-banner" class="error-banner" style="margin-bottom: 1.25rem;"></div>
+
+      <div class="interview-grid">
+        <!-- Left: Live Camera Panel -->
+        <aside class="camera-panel">
+          <div class="camera-header">
+            <div class="camera-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+              Live Camera
+            </div>
+            <div id="cam-status-pill" class="badge-pill status-gray">
+              <span id="cam-status-text">Connecting...</span>
+            </div>
+          </div>
+
+          <div id="video-wrapper" class="video-wrapper warning-level-0">
+            <video id="webcam-video" autoplay playsinline muted></video>
+            
+            <div class="video-top-bar">
+              <div class="overlay-badge-group">
+                <div id="statusPill" class="badge-pill status-gray">
+                  <span class="status-dot"></span>
+                  <span id="statusPillText">Idle</span>
+                </div>
+              </div>
+              <div id="calibPill" class="badge-pill status-gray">Not Calibrated</div>
+            </div>
+
+            <div id="monitor-notice" class="monitor-notice"></div>
+          </div>
+
+          <div class="cam-metrics-list">
+            <div class="cam-metric-row">
+              <span class="cam-metric-label">Monitoring State:</span>
+              <span id="val-monitoring-state" class="cam-metric-val">IDLE</span>
+            </div>
+            <div class="cam-metric-row">
+              <span class="cam-metric-label">Face Count:</span>
+              <span id="val-face-status" class="cam-metric-val">None</span>
+            </div>
+            <div class="cam-metric-row">
+              <span class="cam-metric-label">Head Orientation:</span>
+              <span id="val-head-orientation" class="cam-metric-val">Unknown</span>
+            </div>
+            <div class="cam-metric-row">
+              <span class="cam-metric-label">Gaze Direction:</span>
+              <span id="val-gaze-direction" class="cam-metric-val">Unknown</span>
+            </div>
+            <div class="cam-metric-row">
+              <span class="cam-metric-label">Attention:</span>
+              <span id="val-attention" class="cam-metric-val">Calibrating...</span>
+            </div>
+            <div class="cam-metric-row">
+              <span class="cam-metric-label">Calibration State:</span>
+              <span id="val-calibration" class="cam-metric-val">Initializing...</span>
+            </div>
+            <div class="cam-metric-row">
+              <span class="cam-metric-label">Warning State:</span>
+              <span id="val-warning-state" class="cam-metric-val">0 / 2</span>
+            </div>
+          </div>
+
+          <p class="privacy-micro">
+            Video & face metrics are analyzed locally in your browser. Raw frames are never uploaded.
+          </p>
+        </aside>
+
+        <!-- Right: Question, Recording, Transcript, Evaluation -->
+        <main class="interview-main">
+          <!-- Question Card -->
+          <div class="question-card">
+            <div class="question-header">
+              <span id="question-badge" class="question-badge">Question 1 of 5</span>
+              <span id="question-category" class="question-category">Introduction</span>
+            </div>
+            <div class="question-body">
+              <p id="question-text" class="question-text">Loading question...</p>
+            </div>
+          </div>
+
+          <!-- Answer Recording Card -->
+          <div class="recording-card">
+            <div class="recording-action-bar">
+              <button id="record-btn" class="record-btn record-idle" type="button">
+                <span id="recording-dot" class="recording-dot"></span>
+                <span id="record-btn-text">Start Answer</span>
+              </button>
+              <span id="recording-timer" class="recording-timer">00:00</span>
+            </div>
+            <p id="recording-status-text" class="recording-status">
+              Click 'Start Answer' and speak clearly into your microphone.
+            </p>
+          </div>
+
+          <!-- Transcript Card -->
+          <div id="transcript-section" class="transcript-card">
+            <div class="section-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+              Your Spoken Transcript (Groq Whisper)
+            </div>
+            <p id="transcript-text" class="transcript-content"></p>
+          </div>
+
+          <!-- Evaluation Card -->
+          <div id="eval-section" class="eval-card">
+            <div class="eval-header">
+              <div class="section-title" style="margin-bottom: 0;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                AI Answer Evaluation (Groq)
+              </div>
+              <div id="eval-score-overall" class="overall-score-tag">-- / 100</div>
+            </div>
+
+            <!-- Interviewer Verdict Box -->
+            <div id="eval-verdict-container" class="verdict-box" style="display: none;">
+              <span class="verdict-badge">Interviewer Verdict</span>
+              <span id="eval-verdict-text"></span>
+            </div>
+
+            <!-- Estimated Delivery & Confidence Banner -->
+            <div id="eval-delivery-container" class="delivery-score-banner" style="display: none;">
+              <div class="delivery-score-left">
+                <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Estimated Confidence & Delivery:</span>
+                <span id="eval-delivery-score" class="delivery-score-val">--%</span>
+              </div>
+              <div id="eval-delivery-meta" class="delivery-score-meta">
+                <!-- e.g. 130 WPM | 0 Fillers | 98% Gaze -->
+              </div>
+            </div>
+
+            <!-- Detected Technical Keywords -->
+            <div id="eval-keywords-section" class="feedback-section" style="display: none; margin-top: 0.75rem; margin-bottom: 1rem;">
+              <div class="feedback-subtitle" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em;">Detected Technologies & Concepts</div>
+              <div id="eval-keywords-list" class="keyword-chips-container"></div>
+            </div>
+
+            <!-- 6 Dimension Scores Grid -->
+            <div id="eval-scores-grid" class="eval-scores-grid"></div>
+
+            <!-- Strengths -->
+            <div class="feedback-section">
+              <div class="feedback-subtitle">Key Strengths (Grounded in Transcript)</div>
+              <ul id="eval-strengths" class="feedback-list"></ul>
+            </div>
+
+            <!-- Missing Points / Gaps -->
+            <div id="eval-missing-section" class="feedback-section" style="display: none;">
+              <div class="feedback-subtitle" style="color: #f87171;">Key Missing Technical Points & Gaps</div>
+              <ul id="eval-missing-points" class="missing-points-list"></ul>
+            </div>
+
+            <!-- Improvements -->
+            <div class="feedback-section">
+              <div class="feedback-subtitle">Actionable Improvement Suggestions</div>
+              <ul id="eval-improvements" class="feedback-list"></ul>
+            </div>
+
+            <!-- Better Answer -->
+            <div class="feedback-section">
+              <div class="feedback-subtitle">Model Spoken Answer Example</div>
+              <div id="eval-better-answer" class="better-answer-box"></div>
+            </div>
+          </div>
+
+          <!-- Next Question Button -->
+          <div id="action-controls" class="action-controls">
+            <button id="next-question-btn" class="next-btn" type="button">
+              Next Question
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21.14 12l-8.29-8.29-1.42 1.42L16.86 11H5v2z"/></svg>
+            </button>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- FINAL REPORT SECTION -->
+    <section id="report-section" class="card report-card" style="display: none;">
+      <!-- Header Banner -->
+      <div class="report-header">
+        <div class="report-badge">
+          <span class="check-icon">✓</span>
+          Interview Complete
+        </div>
+        <h2 class="report-title">Mock Interview Performance Report</h2>
+        <p id="report-subtitle" class="report-subtitle">Role: Frontend Developer • Experience: Mid-Level</p>
+        <div id="report-save-status" class="badge-pill status-blue" style="margin-top: 0.6rem; display: inline-block;">
+          Saving to History...
+        </div>
+      </div>
+
+      <!-- Score Hero Grid -->
+      <div class="report-hero-grid">
+        <!-- Overall Score Card -->
+        <div class="overall-score-card">
+          <div class="overall-score-label">Overall Interview Score</div>
+          <div class="overall-score-value">
+            <span id="report-overall-score" class="score-number">--</span>
+            <span class="score-max">/ 100</span>
+          </div>
+          <div id="report-overall-rating" class="score-rating-pill status-green">Completed</div>
+        </div>
+
+        <!-- 6 Performance Dimension Breakdown -->
+        <div class="dimensions-card">
+          <div class="card-subtitle">Performance Breakdown (6 Dimensions)</div>
+          <div id="report-dimensions-grid" class="dimensions-grid">
+            <!-- Dynamically populated with 6 categories -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Hiring Verdict Card -->
+      <div id="report-verdict-card" class="feedback-card" style="background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 1rem; padding: 1.25rem 1.5rem; display: flex; align-items: flex-start; gap: 1rem;">
+        <div style="background: var(--primary); color: #ffffff; font-weight: 700; font-size: 0.8rem; padding: 0.35rem 0.75rem; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0; margin-top: 2px;">
+          Overall Verdict
+        </div>
+        <div id="report-overall-verdict" style="font-size: 1.05rem; font-weight: 600; color: #f8fafc; line-height: 1.5;">
+          Generating interviewer verdict...
+        </div>
+      </div>
+
+      <!-- Spoken Communication & Presence Telemetry -->
+      <div class="feedback-card" style="background: var(--card-subtle); border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem;">
+        <div class="feedback-card-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 600; color: #ffffff;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--info-blue);"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            Communication & Presence Telemetry
+          </div>
+          <div id="report-delivery-status-pill" class="badge-pill status-green">High Confidence</div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+          <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.85rem; text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em;">Delivery & Confidence</div>
+            <div id="report-delivery-score" style="font-size: 1.6rem; font-weight: 700; color: #38bdf8; margin-top: 0.2rem;">--%</div>
+          </div>
+          <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.85rem; text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em;">Average Speaking Pace</div>
+            <div id="report-avg-wpm" style="font-size: 1.6rem; font-weight: 700; color: #ffffff; margin-top: 0.2rem;">-- WPM</div>
+          </div>
+          <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.85rem; text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em;">Filler Word Control</div>
+            <div id="report-total-fillers" style="font-size: 1.6rem; font-weight: 700; color: #ffffff; margin-top: 0.2rem;">0 detected</div>
+          </div>
+          <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 0.6rem; padding: 0.85rem; text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em;">Gaze & Attention</div>
+            <div id="report-attention-percentage" style="font-size: 1.6rem; font-weight: 700; color: #34d399; margin-top: 0.2rem;">--%</div>
+          </div>
+        </div>
+        <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.85rem; text-align: center;">
+          * Note: Delivery & confidence telemetry is computed from speech pace (WPM), filler frequency, and on-device gaze attentiveness.
+        </p>
+      </div>
+
+      <!-- AI Summary & Feedback Section -->
+      <div class="report-feedback-grid">
+        <!-- AI Executive Summary -->
+        <div class="feedback-card ai-summary-card">
+          <div class="feedback-card-header">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            AI Performance Summary (Groq)
+          </div>
+          <p id="report-ai-summary" class="ai-summary-text">Generating interview performance summary...</p>
+        </div>
+
+        <!-- Strengths & Improvements Columns -->
+        <div class="strengths-improvements-grid">
+          <div class="feedback-card strengths-card">
+            <div class="feedback-card-header text-green">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              Key Strengths
+            </div>
+            <ul id="report-strengths-list" class="report-list"></ul>
+          </div>
+
+          <div class="feedback-card improvements-card">
+            <div class="feedback-card-header text-yellow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+              Areas for Improvement
+            </div>
+            <ul id="report-improvements-list" class="report-list"></ul>
+          </div>
+        </div>
+
+        <!-- Recommended Next Steps -->
+        <div id="report-next-steps-container" class="feedback-card next-steps-card">
+          <div class="feedback-card-header text-blue">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+            Recommended Next Steps
+          </div>
+          <ul id="report-next-steps-list" class="report-list"></ul>
+        </div>
+      </div>
+
+      <!-- Question-by-Question Detailed Review -->
+      <div class="questions-review-section">
+        <div class="section-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          Question-by-Question Performance (1 to 5)
+        </div>
+        <div id="report-questions-list" class="report-questions-list">
+          <!-- Dynamically populated 5 question cards -->
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="report-actions">
+        <button id="report-restart-btn" class="primary-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          Start New Interview
+        </button>
+        <a href="/history.html" id="report-history-btn" class="secondary-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+          View Interview History
+        </a>
+        <button id="report-print-btn" class="secondary-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-4 11H9v-5h6v5zm4-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+          Print Report
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <span>Mock Interview System • <a href="/test-camera.html">Camera Diagnostic Harness</a></span>
+    </footer>
+  </div>
+
+  <!-- Vanilla JS Controller -->
+  <script type="module" src="/js/interview/interview-app.js?v=2"></script>
+</body>
+</html>

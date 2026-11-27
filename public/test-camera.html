@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mock Interview — Camera & Face Monitor Verification</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #111827;
+      --card-subtle: #162032;
+      --border: #1e293b;
+      --border-focus: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --warning-glow: rgba(245, 158, 11, 0.25);
+      --destructive: #ef4444;
+      --destructive-bg: rgba(239, 68, 68, 0.12);
+      --destructive-glow: rgba(239, 68, 68, 0.35);
+      --info-blue: #38bdf8;
+      --info-blue-bg: rgba(56, 189, 248, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.5;
+    }
+
+    /* Container */
+    .app-container {
+      max-width: 1140px;
+      width: 100%;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.75rem;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.5rem;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Privacy Banner */
+    .privacy-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.5rem 1.25rem;
+      background: var(--success-bg);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-top: 1rem;
+    }
+
+    .privacy-banner svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Video Panel */
+    .video-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .video-container.warning-level-0 {
+      border-color: var(--border);
+      box-shadow: none;
+    }
+
+    .video-container.warning-level-1 {
+      border-color: var(--warning);
+      box-shadow: 0 0 20px var(--warning-glow);
+    }
+
+    .video-container.warning-level-2 {
+      border-color: var(--destructive);
+      box-shadow: 0 0 25px var(--destructive-glow);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1); /* Candidate mirrored preview */
+      display: block;
+    }
+
+    /* Video Overlays */
+    .video-top-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .overlay-badge-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      letter-spacing: 0.02em;
+    }
+
+    .badge-pill.status-green {
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-pill.status-yellow {
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-pill.status-red {
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .badge-pill.status-blue {
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-pill.status-gray {
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Video Controls */
+    .video-controls {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    button {
+      padding: 0.7rem 1.5rem;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button.secondary {
+      background: var(--card-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.secondary:hover:not(:disabled) {
+      background: #1e293b;
+      border-color: var(--border-focus);
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    button.danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .metric-box {
+      background: var(--card-subtle);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+    }
+
+    .metric-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: baseline;
+      gap: 0.3rem;
+    }
+
+    .metric-value-unit {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* Warning Logs */
+    .logs-container {
+      margin-top: 1.5rem;
+    }
+
+    .logs-box {
+      background: #070a12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      height: 150px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .log-item {
+      margin-bottom: 0.4rem;
+      line-height: 1.45;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .log-timestamp {
+      color: var(--text-dim);
+      user-select: none;
+    }
+
+    .log-warn { color: #fbbf24; }
+    .log-dest { color: #f87171; }
+    .log-info { color: #38bdf8; }
+    .log-success { color: #34d399; }
+
+    /* Summary Bar */
+    .summary-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 1rem;
+    }
+
+    .summary-tag {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .summary-val {
+      font-weight: 600;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <div class="brand-badge">Client-Side Computer Vision</div>
+      <h1>Mock Interview Monitoring Verification</h1>
+      <p class="subtitle">Real-time candidate camera verification with MediaPipe FaceLandmarker mesh detection, baseline gaze calibration, and non-blocking inattention notifications.</p>
+      
+      <div class="privacy-banner">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C9.24 2 7 4.24 7 7v3H6c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8c0-1.1-.9-2-2-2h-1V7c0-2.76-2.24-5-5-5zm0 2c1.66 0 3 1.34 3 3v3H9V7c0-1.66 1.34-3 3-3zm0 10c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z"/>
+        </svg>
+        <span>Camera analysis runs locally in your browser. Video and face data are not uploaded.</span>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Column: Video Feed & Primary Controls -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Live Candidate Feed</div>
+          <span id="sessionStatus" class="badge-pill status-gray">Session Idle</span>
+        </div>
+
+        <div id="videoBox" class="video-container warning-level-0">
+          <video id="webcam" autoplay playsinline muted></video>
+          
+          <div class="video-top-bar">
+            <div class="overlay-badge-group">
+              <div id="statusPill" class="badge-pill status-gray">
+                <span class="status-dot"></span>
+                <span id="statusPillText">Idle</span>
+              </div>
+            </div>
+            <div id="calibPill" class="badge-pill status-gray">Not Calibrated</div>
+          </div>
+        </div>
+
+        <div class="video-controls">
+          <button id="btnStart" class="primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Start Camera
+          </button>
+          <button id="btnStop" class="danger" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
+            Stop Camera
+          </button>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">Monitoring State</div>
+            <div id="valMonitoringState" class="metric-value">IDLE</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Face Count</div>
+            <div id="valFaceStatus" class="metric-value">None</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Head Orientation</div>
+            <div id="valEngagement" class="metric-value">Unknown</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Gaze Direction</div>
+            <div id="valGaze" class="metric-value">Unknown</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Verification Metrics & Non-Blocking Warnings -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Session Telemetry & Warnings</div>
+          <span id="warningCount" class="badge-pill status-gray">0 Warnings</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">Warning Level</div>
+            <div id="valWarningLevel" class="metric-value">0 <span class="metric-value-unit">/ 2</span></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Calibration</div>
+            <div id="valCalibrated" class="metric-value">Idle</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Attentive Time</div>
+            <div id="valAttentionTime" class="metric-value">0 <span class="metric-value-unit">sec</span></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Look-Away Time</div>
+            <div id="valAwayTime" class="metric-value">0 <span class="metric-value-unit">sec</span></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Blink Count</div>
+            <div id="valBlinks" class="metric-value">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Away Incidents</div>
+            <div id="valAwayEvents" class="metric-value">0</div>
+          </div>
+        </div>
+
+        <div class="summary-strip">
+          <span class="summary-tag">Current High-Level Attention:</span>
+          <span id="valAttentionState" class="summary-val">Idle</span>
+        </div>
+
+        <div class="logs-container">
+          <div class="card-title" style="font-size: 0.9rem; margin-bottom: 0.5rem; justify-content: space-between;">
+            <span>Non-Blocking Warning Log</span>
+            <span style="font-size: 0.75rem; color: var(--text-dim); font-weight: normal;">Informational only</span>
+          </div>
+          <div id="logsBox" class="logs-box">
+            <div class="log-item log-info">
+              <span class="log-timestamp">[Ready]</span>
+              <span>System initialized. Click 'Start Camera' to begin monitoring verification.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { CameraController } from "./js/interview/camera.js";
+    import { FaceMonitor } from "./js/interview/face-monitor.js";
+
+    const videoEl = document.getElementById("webcam");
+    const videoBox = document.getElementById("videoBox");
+    const statusPill = document.getElementById("statusPill");
+    const statusPillText = document.getElementById("statusPillText");
+    const calibPill = document.getElementById("calibPill");
+    const sessionStatus = document.getElementById("sessionStatus");
+    const btnStart = document.getElementById("btnStart");
+    const btnStop = document.getElementById("btnStop");
+    const logsBox = document.getElementById("logsBox");
+    const warningCountEl = document.getElementById("warningCount");
+
+    // Metrics elements
+    const valMonitoringState = document.getElementById("valMonitoringState");
+    const valFaceStatus = document.getElementById("valFaceStatus");
+    const valEngagement = document.getElementById("valEngagement");
+    const valAttentionState = document.getElementById("valAttentionState");
+    const valGaze = document.getElementById("valGaze");
+    const valWarningLevel = document.getElementById("valWarningLevel");
+    const valCalibrated = document.getElementById("valCalibrated");
+    const valAttentionTime = document.getElementById("valAttentionTime");
+    const valAwayTime = document.getElementById("valAwayTime");
+    const valBlinks = document.getElementById("valBlinks");
+    const valAwayEvents = document.getElementById("valAwayEvents");
+
+    const camera = new CameraController();
+    let monitor = null;
+    let warningTotal = 0;
+
+    function addLog(msg, type = "info") {
+      const item = document.createElement("div");
+      item.className = `log-item log-${type}`;
+      const time = new Date().toLocaleTimeString();
+      
+      const timeSpan = document.createElement("span");
+      timeSpan.className = "log-timestamp";
+      timeSpan.textContent = `[${time}]`;
+      
+      const msgSpan = document.createElement("span");
+      msgSpan.textContent = msg;
+      
+      item.appendChild(timeSpan);
+      item.appendChild(msgSpan);
+      logsBox.appendChild(item);
+      logsBox.scrollTop = logsBox.scrollHeight;
+    }
+
+    camera.addEventListener("statuschange", (e) => {
+      const { status, error } = e.detail;
+      if (status === "requesting") {
+        sessionStatus.textContent = "Requesting Access";
+        sessionStatus.className = "badge-pill status-blue";
+        statusPillText.textContent = "Requesting...";
+        statusPill.className = "badge-pill status-blue";
+        btnStart.disabled = true;
+      } else if (status === "error") {
+        sessionStatus.textContent = "Camera Error";
+        sessionStatus.className = "badge-pill status-red";
+        statusPillText.textContent = "Error";
+        statusPill.className = "badge-pill status-red";
+        btnStart.disabled = false;
+        btnStop.disabled = true;
+        addLog(error || "Camera error", "dest");
+      } else if (status === "idle") {
+        sessionStatus.textContent = "Session Idle";
+        sessionStatus.className = "badge-pill status-gray";
+        statusPillText.textContent = "Idle";
+        statusPill.className = "badge-pill status-gray";
+        calibPill.textContent = "Not Calibrated";
+        calibPill.className = "badge-pill status-gray";
+        btnStart.disabled = false;
+        btnStop.disabled = true;
+      }
+    });
+
+    btnStart.addEventListener("click", async () => {
+      addLog("Requesting local webcam access...", "info");
+      const ok = await camera.start(videoEl);
+      if (!ok) return;
+
+      sessionStatus.textContent = "Camera Active";
+      sessionStatus.className = "badge-pill status-green";
+      btnStart.disabled = true;
+      btnStop.disabled = false;
+
+      addLog("Camera stream active. Loading MediaPipe FaceLandmarker model...", "info");
+      statusPillText.textContent = "Loading Model...";
+      statusPill.className = "badge-pill status-blue";
+
+      monitor = new FaceMonitor({
+        onWarning: (msg, key, kind) => {
+          warningTotal++;
+          warningCountEl.textContent = `${warningTotal} Warning${warningTotal === 1 ? "" : "s"}`;
+          warningCountEl.className = "badge-pill status-yellow";
+          addLog(`[${key.toUpperCase()}] ${msg}`, kind === "face" ? "warn" : "dest");
+        },
+        onStatus: (state) => {
+          valMonitoringState.textContent = state.monitoringState || "NORMAL";
+          valFaceStatus.textContent = state.faceStatus === "one" ? "1 Face" : (state.faceStatus === "multiple" ? "Multiple" : "None");
+          valEngagement.textContent = state.engagement === "facing" ? "Facing" : (state.engagement === "away" ? "Turned Away" : "Unknown");
+          valAttentionState.textContent = state.attentionState;
+          valGaze.textContent = state.gazeDirection;
+          valWarningLevel.innerHTML = `${state.warningLevel} <span class="metric-value-unit">/ 2</span>`;
+
+          // Calibration presentation
+          if (state.calibrationStatus === "calibrating") {
+            valCalibrated.textContent = "Calibrating...";
+            calibPill.textContent = "Calibrating...";
+            calibPill.className = "badge-pill status-blue";
+          } else if (state.calibrationStatus === "calibrated") {
+            valCalibrated.textContent = "Active";
+            calibPill.textContent = "Calibrated";
+            calibPill.className = "badge-pill status-green";
+          } else if (state.calibrationStatus === "fallback") {
+            valCalibrated.textContent = "Default Baseline";
+            calibPill.textContent = "Default Baseline";
+            calibPill.className = "badge-pill status-gray";
+          }
+
+          // Subtle, non-distracting video border feedback
+          videoBox.className = `video-container warning-level-${state.warningLevel}`;
+
+          // Monitoring state overlay pill
+          const mState = state.monitoringState;
+          if (mState === "NORMAL") {
+            statusPillText.textContent = "Attentive";
+            statusPill.className = "badge-pill status-green";
+          } else if (mState === "LOOKING_AWAY") {
+            statusPillText.textContent = "Looking Away";
+            statusPill.className = "badge-pill status-yellow";
+          } else if (mState === "CALIBRATING") {
+            statusPillText.textContent = "Calibrating";
+            statusPill.className = "badge-pill status-blue";
+          } else if (mState === "NO_FACE") {
+            statusPillText.textContent = "No Face";
+            statusPill.className = "badge-pill status-red";
+          } else if (mState === "MULTIPLE_FACES") {
+            statusPillText.textContent = "Multiple Faces";
+            statusPill.className = "badge-pill status-red";
+          } else if (mState === "UNCERTAIN") {
+            statusPillText.textContent = "Uncertain";
+            statusPill.className = "badge-pill status-gray";
+          } else {
+            statusPillText.textContent = mState || "Active";
+            statusPill.className = "badge-pill status-green";
+          }
+        },
+        onStats: (stats) => {
+          valAttentionTime.innerHTML = `${Math.round(stats.attentionMs / 1000)} <span class="metric-value-unit">sec</span>`;
+          valAwayTime.innerHTML = `${Math.round(stats.awayMs / 1000)} <span class="metric-value-unit">sec</span>`;
+          valBlinks.textContent = stats.blinkCount;
+          valAwayEvents.textContent = stats.attentionAwayEvents;
+        },
+      });
+
+      await monitor.start(videoEl);
+      addLog("MediaPipe FaceLandmarker running. Baseline calibration started.", "success");
+    });
+
+    btnStop.addEventListener("click", () => {
+      if (monitor) {
+        monitor.stop();
+        monitor = null;
+      }
+      camera.stop();
+      videoBox.className = "video-container warning-level-0";
+      valMonitoringState.textContent = "IDLE";
+      valAttentionState.textContent = "Stopped";
+      valCalibrated.textContent = "Idle";
+      sessionStatus.textContent = "Session Stopped";
+      sessionStatus.className = "badge-pill status-gray";
+      statusPillText.textContent = "Stopped";
+      statusPill.className = "badge-pill status-gray";
+      calibPill.textContent = "Not Calibrated";
+      calibPill.className = "badge-pill status-gray";
+      btnStart.disabled = false;
+      btnStop.disabled = true;
+      addLog("Camera and monitoring loop cleanly stopped.", "info");
+    });
+  </script>
+</body>
+</html>

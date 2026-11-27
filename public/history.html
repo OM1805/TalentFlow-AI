@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activity History — TalentFlow AI</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/vendor/supabase.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #111827;
+      --card-subtle: #162032;
+      --border: #1e293b;
+      --border-focus: #3b82f6;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --destructive: #ef4444;
+      --destructive-bg: rgba(239, 68, 68, 0.12);
+      --info-blue: #38bdf8;
+      --info-blue-bg: rgba(56, 189, 248, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      max-width: 1000px;
+      width: 100%;
+    }
+
+    /* Navigation Bar */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .nav-brand span.logo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--info-blue);
+      box-shadow: 0 0 10px var(--info-blue);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #ffffff;
+    }
+
+    .btn-new {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .btn-new:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Page Header */
+    .page-header {
+      margin-bottom: 1.75rem;
+    }
+
+    .page-eyebrow {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--info-blue);
+      margin-bottom: 0.25rem;
+    }
+
+    .page-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.35rem;
+    }
+
+    .page-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Tabs Bar */
+    .tabs-bar {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 1.25rem;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: -1px;
+    }
+
+    .tab-item:hover {
+      color: #ffffff;
+    }
+
+    .tab-item.active {
+      color: var(--info-blue);
+      border-bottom-color: var(--info-blue);
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      background: var(--card-subtle);
+      color: var(--text-muted);
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .tab-item.active .tab-count {
+      background: var(--info-blue-bg);
+      color: var(--info-blue);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    /* Search Bar */
+    .search-bar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem 1rem;
+      color: var(--text);
+      font-size: 0.9rem;
+      width: 100%;
+      max-width: 340px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    /* Card Container */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    /* Table Styles */
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .history-table th {
+      background: var(--card-subtle);
+      padding: 0.85rem 1.25rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-table td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    .history-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .history-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .role-title {
+      font-weight: 600;
+      color: #ffffff;
+      display: block;
+    }
+
+    .file-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .file-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--info-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .score-diff {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #34d399;
+      margin-left: 0.35rem;
+    }
+
+    .session-meta-mobile {
+      display: none;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 0.2rem;
+    }
+
+    @media (max-width: 640px) {
+      .session-meta-mobile {
+        display: block;
+      }
+      .col-desktop {
+        display: none;
+      }
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    .badge-blue {
+      background: var(--info-blue-bg);
+      color: var(--info-blue);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-purple {
+      background: rgba(168, 85, 247, 0.12);
+      color: #c084fc;
+      border-color: rgba(168, 85, 247, 0.3);
+    }
+
+    .badge-gray {
+      background: var(--card-subtle);
+      color: var(--text-muted);
+    }
+
+    .score-badge {
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.4rem;
+      font-size: 0.85rem;
+    }
+
+    .score-green {
+      background: var(--success-bg);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .score-yellow {
+      background: var(--warning-bg);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .score-red {
+      background: var(--destructive-bg);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .score-gray {
+      background: var(--card-subtle);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+
+    /* View Button */
+    .btn-view {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.85rem;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 0.4rem;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-view:hover {
+      border-color: var(--info-blue);
+      color: var(--info-blue);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    /* Empty & Loading States */
+    .empty-state {
+      padding: 4rem 2rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .empty-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .empty-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      max-width: 450px;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(56, 189, 248, 0.2);
+      border-top-color: var(--info-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+      <a href="/index.html" class="nav-brand">
+        <span class="logo-dot"></span>
+        TalentFlow AI
+      </a>
+      <div class="nav-links">
+        <a href="/resume-analyzer.html" class="nav-link">Resume Analyzer</a>
+        <a href="/interview.html" class="nav-link">Mock Interview</a>
+        <a href="/history.html" class="nav-link active">History</a>
+        <a href="/interview.html" class="btn-new">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          New Interview
+        </a>
+      </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-eyebrow">TalentFlow AI • Activity Log</div>
+      <h1 class="page-title">Activity History</h1>
+      <p class="page-desc">Review your past completed mock interviews, performance breakdowns, and ATS resume analyses.</p>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="tabs-bar">
+      <button id="tab-btn-interviews" class="tab-item active" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Mock Interviews</span>
+        <span id="interview-count-badge" class="tab-count">0</span>
+      </button>
+      <button id="tab-btn-resumes" class="tab-item" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <span>Resume Analyses</span>
+        <span id="resume-count-badge" class="tab-count">0</span>
+      </button>
+      <button id="tab-btn-mcq" class="tab-item" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>Skill MCQ Tests</span>
+        <span id="mcq-count-badge" class="tab-count">0</span>
+      </button>
+    </div>
+
+    <!-- Search / Filter Row -->
+    <div class="search-bar-row">
+      <input type="text" id="search-input" class="search-input" placeholder="Search by role or title..." />
+      <span id="session-count-badge" class="badge badge-gray">0 sessions</span>
+    </div>
+
+    <!-- Table Container Card -->
+    <div class="card">
+      <div id="loading-container" class="empty-state">
+        <div class="spinner"></div>
+        <p id="loading-text" class="empty-desc">Loading your activity history from Supabase...</p>
+      </div>
+
+      <!-- Mock Interviews Empty State -->
+      <div id="empty-state-container" class="empty-state" style="display: none;">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-dim);"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>
+        <div class="empty-title">No interviews recorded yet</div>
+        <p class="empty-desc">Complete a 5-question mock interview to review your performance metrics, model answers, and history here.</p>
+        <a href="/interview.html" class="btn-new" style="margin-top: 0.5rem;">Start Your First Interview</a>
+      </div>
+
+      <!-- Resume Analyses Empty State -->
+      <div id="empty-state-resumes" class="empty-state" style="display: none;">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-dim);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <div class="empty-title">No resume analyses recorded yet</div>
+        <p class="empty-desc">Upload a PDF or DOCX resume to get an instant ATS score, missing keyword insights, and an AI-optimized rewrite.</p>
+        <a href="/resume-analyzer.html" class="btn-new" style="margin-top: 0.5rem;">Analyze Your Resume</a>
+      </div>
+
+      <!-- Mock Interviews Table -->
+      <table id="history-table" class="history-table" style="display: none;">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Role & Details</th>
+            <th class="col-desktop">Difficulty</th>
+            <th class="col-desktop">Date</th>
+            <th class="col-desktop">Score</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody">
+          <!-- Dynamically populated rows -->
+        </tbody>
+      </table>
+
+      <!-- Resume Analyses Table -->
+      <table id="resume-history-table" class="history-table" style="display: none;">
+        <thead>
+          <tr>
+            <th>Resume File</th>
+            <th>Target Role & Field</th>
+            <th>ATS Score</th>
+            <th class="col-desktop">AI-Optimized</th>
+            <th class="col-desktop">Date</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="resume-history-tbody">
+          <!-- Dynamically populated rows -->
+        </tbody>
+      </table>
+
+      <!-- Skill MCQ Tests Empty State -->
+      <div id="empty-state-mcq" class="empty-state" style="display: none;">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-dim);"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <div class="empty-title">No MCQ assessments recorded yet</div>
+        <p class="empty-desc">Take a 10-question Aptitude or Technical MCQ test to assess your skills and track your score history here.</p>
+        <a href="/mcq.html" class="btn-new" style="margin-top: 0.5rem;">Take an MCQ Assessment</a>
+      </div>
+
+      <!-- Skill MCQ Tests Table -->
+      <table id="mcq-history-table" class="history-table" style="display: none;">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Role & Details</th>
+            <th class="col-desktop">Difficulty</th>
+            <th class="col-desktop">Date</th>
+            <th class="col-desktop">Score</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="mcq-history-tbody">
+          <!-- Dynamically populated rows -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <span>TalentFlow AI • Activity History & Supabase Storage</span>
+    </footer>
+  </div>
+
+  <script type="module" src="/js/history.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TalentFlow AI — AI Resume & Mock Interview Platform</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/vendor/supabase.js"></script>
+  <style>
+    .hero-banner {
+      text-align: center;
+      padding: 3rem 1.5rem 3.5rem;
+      background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.15), transparent 70%);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-title {
+      font-size: 2.75rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title span.highlight {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 0 auto 2rem;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .feature-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.25s ease;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-light);
+      background: var(--card-subtle);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .feature-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .feature-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .feature-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .feature-action-link {
+      margin-top: 1.25rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--info-blue);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .user-welcome-banner {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav" id="main-nav">
+      <a href="/index.html" class="nav-brand">
+        <span class="logo-dot"></span>
+        TalentFlow AI
+      </a>
+      <div class="nav-links">
+        <a href="/index.html" class="nav-link active">Dashboard</a>
+        <a href="/resume-analyzer.html" class="nav-link">Resume Analyzer</a>
+        <a href="/interview.html" class="nav-link">Mock Interview</a>
+        <a href="/history.html" class="nav-link">Activity History</a>
+      </div>
+      <div class="nav-auth-group">
+        <a href="/login.html" class="nav-link">Log In</a>
+        <a href="/signup.html" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.85rem;">Sign Up</a>
+      </div>
+    </nav>
+
+    <!-- Personalized Welcome Banner (Dynamic) -->
+    <div id="welcome-banner" class="user-welcome-banner" style="display: none;">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <span class="badge badge-green" style="padding: 0.35rem 0.65rem;">Logged In</span>
+        <span id="welcome-msg" style="font-weight: 600; font-size: 0.95rem; color: #ffffff;">Welcome back!</span>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="/interview.html" class="btn btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">New Interview</a>
+        <a href="/profile.html" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">My Profile</a>
+      </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-banner">
+      <div style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.85rem; border-radius: 9999px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); font-size: 0.8rem; font-weight: 700; color: var(--info-blue); margin-bottom: 1.25rem; text-transform: uppercase; letter-spacing: 0.05em;">
+        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--info-blue);"></span>
+        TalentFlow AI Career Intelligence
+      </div>
+      <h1 class="hero-title">
+        Elevate Your Career with<br>
+        <span class="highlight">TalentFlow AI</span>
+      </h1>
+      <p class="hero-subtitle">
+        Intelligent AI resume optimization, ATS scoring, and realistic mock interview coaching with real-time feedback designed to help you stand out to top employers.
+      </p>
+      <div class="hero-actions">
+        <a href="/interview.html" class="btn btn-primary" style="padding: 0.85rem 1.75rem; font-size: 1rem;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+          Start AI Mock Interview
+        </a>
+        <a href="/history.html" class="btn btn-secondary" style="padding: 0.85rem 1.5rem; font-size: 1rem;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+          View Past Sessions
+        </a>
+      </div>
+    </section>
+
+    <!-- Features & Modules Grid -->
+    <div class="features-grid">
+      <!-- Feature 1: Mock Interview -->
+      <a href="/interview.html" class="feature-card">
+        <div class="feature-icon-box" style="background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(37, 99, 235, 0.3);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--info-blue)" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </div>
+        <div class="feature-title">
+          Mock Interview
+          <span class="badge badge-green" style="font-size: 0.72rem;">Live</span>
+        </div>
+        <div class="feature-desc">
+          Engage in 5-slot role-specific technical simulations with Groq-powered STT, gaze presence tracking, and instant 6-dimension scoring.
+        </div>
+        <span class="feature-action-link">
+          Start Practicing
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      </a>
+
+      <!-- Feature 2: Interview History -->
+      <a href="/history.html" class="feature-card">
+        <div class="feature-icon-box" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+        </div>
+        <div class="feature-title">
+          Interview History
+          <span class="badge badge-blue" style="font-size: 0.72rem;">Supabase</span>
+        </div>
+        <div class="feature-desc">
+          Browse your complete archive of interview performance reports, attention percentages, detailed feedback, and review model answers.
+        </div>
+        <span class="feature-action-link">
+          View Past Sessions
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      </a>
+
+      <!-- Feature 3: Resume Analyzer -->
+      <a href="/resume-analyzer.html" class="feature-card">
+        <div class="feature-icon-box" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <div class="feature-title">
+          Resume Analyzer
+          <span class="badge badge-green" style="font-size: 0.72rem;">Live</span>
+        </div>
+        <div class="feature-desc">
+          Upload PDF or DOCX resumes for 6-dimension ATS scoring, keyword gap analysis, fact-checked rewrites, and recruiter feedback.
+        </div>
+        <span class="feature-action-link">
+          Analyze Resume
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      </a>
+
+      <!-- Feature: Skill MCQ Tests -->
+      <a href="/mcq.html" class="feature-card">
+        <div class="feature-icon-box" style="background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--info-blue)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        </div>
+        <div class="feature-title">
+          Skill MCQ Tests
+          <span class="badge badge-green" style="font-size: 0.72rem;">New</span>
+        </div>
+        <div class="feature-desc">
+          Challenge yourself with 10 AI-generated multiple-choice questions in General Aptitude or specialized Technical Engineering roles.
+        </div>
+        <span class="feature-action-link">
+          Start Assessment
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      </a>
+
+      <!-- Feature 4: Candidate Profile -->
+      <a href="/profile.html" class="feature-card">
+        <div class="feature-icon-box" style="background: rgba(147, 51, 234, 0.15); border: 1px solid rgba(147, 51, 234, 0.3);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="feature-title">
+          Candidate Profile
+          <span class="badge badge-gray" style="font-size: 0.72rem;">Personal</span>
+        </div>
+        <div class="feature-desc">
+          Configure your target discipline, desired role, and profile information to personalize your mock interview scenarios and recommendations.
+        </div>
+        <span class="feature-action-link">
+          Manage Profile
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      </a>
+    </div>
+
+    <!-- Platform Highlights Section -->
+    <div class="card" style="padding: 2.25rem;">
+      <h2 style="font-size: 1.35rem; font-weight: 700; color: #ffffff; margin-bottom: 1rem;">Platform Capabilities</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+        <div>
+          <div style="font-weight: 600; color: #ffffff; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Edge MediaPipe Gaze Tracking
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">
+            Real-time gaze calibration and presence detection runs 100% in your local browser without streaming video to external servers.
+          </p>
+        </div>
+        <div>
+          <div style="font-weight: 600; color: #ffffff; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            FastAPI + Supabase RLS
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">
+            High-performance backend enforcing PostgreSQL Row Level Security so only you can access your saved sessions and personal evaluations.
+          </p>
+        </div>
+        <div>
+          <div style="font-weight: 600; color: #ffffff; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Strict AI Isolation
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">
+            Groq Llama-3.3-70b & Whisper power mock interviews, while Gemini is reserved exclusively for the future ATS Resume Analyzer.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <span>TalentFlow AI • AI Resume & Mock Interview Platform</span>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { renderNavigation, getAuthSession } from "/js/auth.js?v=2";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      // 1. Render standard top navigation
+      await renderNavigation("dashboard");
+
+      // 2. Check session and update personalized banner
+      const session = await getAuthSession();
+      if (session?.user) {
+        const email = session.user.email || "";
+        const name = session.user.user_metadata?.full_name || email.split("@")[0] || "Candidate";
+        const welcomeBanner = document.getElementById("welcome-banner");
+        const welcomeMsg = document.getElementById("welcome-msg");
+        welcomeMsg.textContent = `Welcome back, ${name}! Ready to practice today?`;
+        welcomeBanner.style.display = "flex";
+      }
+    });
+  </script>
+</body>
+</html>

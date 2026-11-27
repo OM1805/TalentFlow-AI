@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile — TalentFlow AI</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/vendor/supabase.js"></script>
+  <style>
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 800px) {
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .avatar-large {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #38bdf8);
+      color: #ffffff;
+      font-size: 2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      flex-shrink: 0;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-row:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav" id="main-nav">
+      <a href="/index.html" class="nav-brand">
+        <span class="logo-dot"></span>
+        TalentFlow AI
+      </a>
+      <div class="nav-links">
+        <a href="/index.html" class="nav-link">Dashboard</a>
+        <a href="/resume-analyzer.html" class="nav-link">Resume Analyzer</a>
+        <a href="/interview.html" class="nav-link">Mock Interview</a>
+        <a href="/history.html" class="nav-link">Activity History</a>
+        <a href="/profile.html" class="nav-link active">Profile</a>
+      </div>
+      <div class="nav-auth-group"></div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        TalentFlow AI • Account Management
+      </div>
+      <h1 class="page-title">Candidate Profile</h1>
+      <p class="page-desc">Manage your personal details, career target, and track interview progress.</p>
+    </div>
+
+    <!-- Main Profile Grid -->
+    <div class="profile-grid">
+      <!-- Edit Profile Details Card -->
+      <div class="card">
+        <div style="display: flex; align-items: center; gap: 1.25rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border);">
+          <div class="avatar-large" id="avatar-initial">U</div>
+          <div>
+            <h2 id="profile-display-name" style="font-size: 1.35rem; font-weight: 700; color: #ffffff;">Loading candidate...</h2>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+              <span id="profile-display-email" style="font-size: 0.9rem; color: var(--text-muted);">user@example.com</span>
+              <span class="badge badge-green">Active Member</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="profile-alert" class="alert" style="display: none;"></div>
+
+        <form id="profile-form">
+          <div class="form-group">
+            <label for="full_name">Full Name</label>
+            <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. Alex Morgan" maxlength="150">
+          </div>
+
+          <div class="form-group">
+            <label for="career_field">Career Discipline</label>
+            <select id="career_field" name="career_field" class="form-control">
+              <option value="">Select your discipline</option>
+              <option value="Software Engineering">Software Engineering</option>
+              <option value="Data Science & Analytics">Data Science & Analytics</option>
+              <option value="Product Management">Product Management</option>
+              <option value="DevOps & Cloud">DevOps & Cloud</option>
+              <option value="Finance & Accounting">Finance & Accounting</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="target_role">Target Role</label>
+            <input type="text" id="target_role" name="target_role" class="form-control" placeholder="e.g. Frontend Developer, Data Analyst" maxlength="100">
+            <span class="form-hint">Used to customize your recommended mock interview questions.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="location">Location / Timezone</label>
+            <input type="text" id="location" name="location" class="form-control" placeholder="e.g. San Francisco, CA or Remote (UTC-8)" maxlength="150">
+          </div>
+
+          <div class="form-group">
+            <label for="email_readonly">Email Address (Read-Only)</label>
+            <input type="email" id="email_readonly" class="form-control" disabled>
+            <span class="form-hint">Authentication email is managed through Supabase Auth.</span>
+          </div>
+
+          <div style="display: flex; gap: 1rem; margin-top: 1.75rem;">
+            <button type="submit" id="save-profile-btn" class="btn btn-primary" style="padding: 0.75rem 1.75rem;">
+              <span id="save-text">Save Changes</span>
+              <div id="save-spinner" class="spinner" style="display: none; width: 16px; height: 16px;"></div>
+            </button>
+            <button type="button" id="profile-logout-btn" class="btn btn-danger" style="margin-left: auto;">
+              Sign Out
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Quick Stats & Activity Sidebar -->
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div class="card" style="padding: 1.5rem;">
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: #ffffff; margin-bottom: 1rem;">Activity Summary</h3>
+          <div class="stat-row">
+            <span style="color: var(--text-muted); font-size: 0.88rem;">Mock Interviews</span>
+            <span id="stat-interviews-count" class="badge badge-blue" style="font-size: 0.85rem;">...</span>
+          </div>
+          <div class="stat-row">
+            <span style="color: var(--text-muted); font-size: 0.88rem;">Resume Analyses</span>
+            <span class="badge badge-gray" style="font-size: 0.78rem;">Coming Soon</span>
+          </div>
+          <div class="stat-row">
+            <span style="color: var(--text-muted); font-size: 0.88rem;">Auth Provider</span>
+            <span class="badge badge-green">Supabase</span>
+          </div>
+        </div>
+
+        <div class="card" style="padding: 1.5rem;">
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: #ffffff; margin-bottom: 0.75rem;">Quick Actions</h3>
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <a href="/interview.html" class="btn btn-secondary" style="justify-content: flex-start; gap: 0.5rem; font-size: 0.88rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+              Start New Mock Interview
+            </a>
+            <a href="/history.html" class="btn btn-secondary" style="justify-content: flex-start; gap: 0.5rem; font-size: 0.88rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+              View Interview History
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>TalentFlow AI • AI Resume & Mock Interview Platform</span>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { requireAuth, renderNavigation, getUserProfile, updateUserProfile, signOut, fetchWithAuth } from "/js/auth.js?v=2";
+    import { showToast } from "/js/toast.js?v=2";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      // 1. Guard page: Require authentication
+      const user = await requireAuth();
+      if (!user) return;
+
+      // 2. Render standard top navigation
+      await renderNavigation("profile");
+
+      const alertEl = document.getElementById("profile-alert");
+      const nameInput = document.getElementById("full_name");
+      const disciplineSelect = document.getElementById("career_field");
+      const roleInput = document.getElementById("target_role");
+      const locationInput = document.getElementById("location");
+      const emailInput = document.getElementById("email_readonly");
+
+      const displayName = document.getElementById("profile-display-name");
+      const displayEmail = document.getElementById("profile-display-email");
+      const avatarInitial = document.getElementById("avatar-initial");
+      const interviewsBadge = document.getElementById("stat-interviews-count");
+
+      // Set baseline values from Auth user
+      const userEmail = user.email || "";
+      emailInput.value = userEmail;
+      displayEmail.textContent = userEmail;
+      const initial = (userEmail[0] || "U").toUpperCase();
+      avatarInitial.textContent = initial;
+
+      // 3. Load profile from FastAPI /api/profile
+      try {
+        const profile = await getUserProfile();
+        if (profile) {
+          nameInput.value = profile.full_name || "";
+          if (profile.full_name) {
+            displayName.textContent = profile.full_name;
+            avatarInitial.textContent = (profile.full_name[0] || initial).toUpperCase();
+          } else {
+            displayName.textContent = userEmail.split("@")[0];
+          }
+
+          if (profile.career_field) {
+            disciplineSelect.value = profile.career_field;
+          }
+          if (profile.target_role) {
+            roleInput.value = profile.target_role;
+          }
+          if (profile.location) {
+            locationInput.value = profile.location;
+          }
+        }
+      } catch (err) {
+        console.warn("Could not fetch remote profile:", err);
+        displayName.textContent = userEmail.split("@")[0];
+      }
+
+      // 4. Fetch interview sessions count
+      try {
+        const histRes = await fetchWithAuth("/api/interview/history");
+        if (histRes.ok) {
+          const histData = await histRes.json();
+          const count = histData.sessions?.length ?? 0;
+          interviewsBadge.textContent = `${count} session${count === 1 ? "" : "s"}`;
+        } else {
+          interviewsBadge.textContent = "0 sessions";
+        }
+      } catch (_) {
+        interviewsBadge.textContent = "0 sessions";
+      }
+
+      // 5. Profile form submission
+      const form = document.getElementById("profile-form");
+      const saveBtn = document.getElementById("save-profile-btn");
+      const saveText = document.getElementById("save-text");
+      const saveSpinner = document.getElementById("save-spinner");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        alertEl.style.display = "none";
+
+        const payload = {
+          full_name: nameInput.value.trim(),
+          career_field: disciplineSelect.value,
+          target_role: roleInput.value.trim(),
+          location: locationInput.value.trim(),
+        };
+
+        try {
+          saveBtn.disabled = true;
+          saveText.style.display = "none";
+          saveSpinner.style.display = "inline-block";
+
+          const updated = await updateUserProfile(payload);
+          showToast("Profile updated successfully!", "success");
+
+          if (updated.full_name) {
+            displayName.textContent = updated.full_name;
+            avatarInitial.textContent = (updated.full_name[0] || initial).toUpperCase();
+          }
+
+          alertEl.className = "alert alert-success";
+          alertEl.textContent = "Your profile changes have been saved to Supabase.";
+          alertEl.style.display = "flex";
+        } catch (err) {
+          console.error("Profile update failed:", err);
+          alertEl.className = "alert alert-error";
+          alertEl.textContent = err.message || "Failed to update profile. Please try again.";
+          alertEl.style.display = "flex";
+          showToast(err.message || "Update failed", "error");
+        } finally {
+          saveBtn.disabled = false;
+          saveText.style.display = "inline";
+          saveSpinner.style.display = "none";
+        }
+      });
+
+      // 6. Profile logout button
+      const logoutBtn = document.getElementById("profile-logout-btn");
+      logoutBtn.addEventListener("click", async () => {
+        await signOut();
+        showToast("Signed out successfully", "info");
+        setTimeout(() => {
+          window.location.href = "/login.html";
+        }, 300);
+      });
+    });
+  </script>
+</body>
+</html>

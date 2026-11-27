@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — TalentFlow AI</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/vendor/supabase.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav" id="main-nav">
+      <a href="/index.html" class="nav-brand">
+        <span class="logo-dot"></span>
+        TalentFlow AI
+      </a>
+      <div class="nav-links">
+        <a href="/index.html" class="nav-link">Dashboard</a>
+        <a href="/resume-analyzer.html" class="nav-link">Resume Analyzer</a>
+        <a href="/interview.html" class="nav-link">Mock Interview</a>
+        <a href="/history.html" class="nav-link">Activity History</a>
+      </div>
+      <div class="nav-auth-group">
+        <a href="/login.html" class="nav-link active">Log In</a>
+        <a href="/signup.html" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.85rem;">Sign Up</a>
+      </div>
+    </nav>
+
+    <!-- Centered Auth Form Card -->
+    <div class="auth-container">
+      <div class="card" style="padding: 2.25rem 2rem;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+          <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(37, 99, 235, 0.3); margin-bottom: 1rem;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--info-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          </div>
+          <h1 style="font-size: 1.65rem; font-weight: 700; color: #ffffff; margin-bottom: 0.35rem;">Welcome Back</h1>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">Sign in to TalentFlow AI to access your mock interviews and resume analyses</p>
+        </div>
+
+        <div id="auth-alert" class="alert" style="display: none;"></div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" required autocomplete="email" autofocus>
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="password">Password</label>
+              <button type="button" id="toggle-pwd-btn" style="background: none; border: none; color: var(--text-dim); font-size: 0.8rem; cursor: pointer;">Show</button>
+            </div>
+            <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1.5rem; padding: 0.75rem;">
+            <span id="btn-text">Sign In</span>
+            <span id="btn-spinner" class="spinner" style="display: none; width: 18px; height: 18px;"></span>
+          </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); font-size: 0.88rem; color: var(--text-muted);">
+          Don't have an account yet?
+          <a href="/signup.html" id="signup-link" style="color: var(--info-blue); font-weight: 600; text-decoration: none; margin-left: 0.35rem;">Sign Up</a>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>TalentFlow AI • AI Resume & Mock Interview Platform</span>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { renderNavigation, redirectIfAuthenticated, signIn } from "/js/auth.js?v=2";
+    import { showToast } from "/js/toast.js?v=2";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      // 1. Render standard top navigation
+      await renderNavigation("login");
+
+      // 2. Redirect if already signed in
+      const isAuthed = await redirectIfAuthenticated();
+      if (isAuthed) return;
+
+      // 3. Check for redirect query message
+      const params = new URLSearchParams(window.location.search);
+      const redirectTarget = params.get("redirect");
+      const alertEl = document.getElementById("auth-alert");
+
+      if (redirectTarget) {
+        alertEl.className = "alert alert-info";
+        alertEl.textContent = "Please sign in to access that protected page.";
+        alertEl.style.display = "flex";
+
+        // Update signup link to preserve redirect target
+        const signupLink = document.getElementById("signup-link");
+        if (signupLink) {
+          signupLink.href = `/signup.html?redirect=${encodeURIComponent(redirectTarget)}`;
+        }
+      }
+
+      // Password visibility toggle
+      const pwdInput = document.getElementById("password");
+      const togglePwdBtn = document.getElementById("toggle-pwd-btn");
+      togglePwdBtn.addEventListener("click", () => {
+        const isPassword = pwdInput.type === "password";
+        pwdInput.type = isPassword ? "text" : "password";
+        togglePwdBtn.textContent = isPassword ? "Hide" : "Show";
+      });
+
+      // Login form handler
+      const form = document.getElementById("login-form");
+      const submitBtn = document.getElementById("submit-btn");
+      const btnText = document.getElementById("btn-text");
+      const btnSpinner = document.getElementById("btn-spinner");
+      const emailInput = document.getElementById("email");
+
+      let isSubmitting = false;
+
+      function setSubmittingState(submitting) {
+        isSubmitting = submitting;
+        submitBtn.disabled = submitting;
+        emailInput.disabled = submitting;
+        pwdInput.disabled = submitting;
+        btnText.style.display = submitting ? "none" : "inline";
+        btnSpinner.style.display = submitting ? "inline-block" : "none";
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+        setSubmittingState(true);
+
+        alertEl.style.display = "none";
+
+        const email = emailInput.value.trim();
+        const password = pwdInput.value;
+
+        if (!email || !password) {
+          setSubmittingState(false);
+          alertEl.className = "alert alert-error";
+          alertEl.textContent = "Please provide both email and password.";
+          alertEl.style.display = "flex";
+          return;
+        }
+
+        try {
+          const data = await signIn(email, password);
+          showToast("Signed in successfully!", "success");
+
+          const destination = redirectTarget || "/index.html";
+          setTimeout(() => {
+            window.location.href = destination;
+          }, 350);
+        } catch (err) {
+          console.error("Login failed:", err);
+          setSubmittingState(false);
+
+          alertEl.className = "alert alert-error";
+          let msg = err.message || "Invalid email or password.";
+          if (msg.toLowerCase().includes("invalid login credentials")) {
+            msg = "Invalid email or password. Please check your credentials.";
+          } else if (msg.toLowerCase().includes("email not confirmed")) {
+            msg = "Email address not yet confirmed. Please check your inbox.";
+          }
+          alertEl.textContent = msg;
+          alertEl.style.display = "flex";
+          showToast(msg, "error");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

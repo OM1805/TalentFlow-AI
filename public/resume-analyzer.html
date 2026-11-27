@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Analyzer — TalentFlow AI</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/vendor/supabase.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav" id="main-nav">
+      <a href="/index.html" class="nav-brand">
+        <span class="logo-dot"></span>
+        TalentFlow AI
+      </a>
+      <div class="nav-links">
+        <a href="/index.html" class="nav-link">Dashboard</a>
+        <a href="/resume-analyzer.html" class="nav-link active">Resume Analyzer</a>
+        <a href="/interview.html" class="nav-link">Mock Interview</a>
+        <a href="/history.html" class="nav-link">Activity History</a>
+      </div>
+      <div class="nav-auth-group">
+        <a href="/login.html" class="nav-link">Log In</a>
+        <a href="/signup.html" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.85rem;">Sign Up</a>
+      </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        TalentFlow AI • ATS Auditor
+      </div>
+      <h1 class="page-title">Resume Analyzer & ATS Optimizer</h1>
+      <p class="page-desc">
+        Upload your PDF or DOCX resume to check ATS keyword alignment, formatting compliance, recruiter readability, and generate a fact-safe rewrite.
+      </p>
+    </div>
+
+    <!-- Main Analyzer Card -->
+    <div class="card" style="padding: 2.25rem;">
+      <div id="analyzer-error-alert" class="alert alert-error" style="display: none;"></div>
+
+      <form id="resume-form">
+        <!-- 1. File Upload Dropzone -->
+        <div class="form-group" style="margin-bottom: 1.75rem;">
+          <label style="margin-bottom: 0.5rem; display: block;">Resume Document (PDF or DOCX)</label>
+          
+          <input type="file" id="resume-file-input" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display: none;">
+          
+          <div id="dropzone" class="dropzone">
+            <div class="dropzone-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div>
+              <span style="font-weight: 700; color: #ffffff; font-size: 1.05rem;">Click to upload</span>
+              <span style="color: var(--text-muted); font-size: 0.95rem;"> or drag & drop</span>
+            </div>
+            <p style="font-size: 0.82rem; color: var(--text-dim);">Supported formats: PDF, DOCX, DOC • Max file size: 20 MB</p>
+          </div>
+
+          <!-- Selected File Preview Card -->
+          <div id="file-preview" class="file-preview-card" style="display: none;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <span id="file-badge" class="badge badge-blue" style="font-weight: 700; text-transform: uppercase;">PDF</span>
+              <div>
+                <div id="file-name" style="font-weight: 600; color: #ffffff; font-size: 0.95rem;">resume.pdf</div>
+                <div id="file-size" style="font-size: 0.8rem; color: var(--text-muted);">145 KB</div>
+              </div>
+            </div>
+            <button type="button" id="remove-file-btn" class="btn btn-secondary" style="padding: 0.35rem 0.65rem; font-size: 0.8rem;" title="Remove file">
+              Remove
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Target Role & Industry Options -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+          <div class="form-group">
+            <label for="target-role">Target Job Title / Role</label>
+            <input type="text" id="target-role" class="form-control" placeholder="e.g. Senior Frontend Developer, Data Analyst" maxlength="100">
+            <span class="form-hint">Used by Gemini to evaluate keyword coverage and industry fit.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="career-field">Career Discipline / Industry</label>
+            <select id="career-field" class="form-control">
+              <option value="Software Engineering" selected>Software Engineering</option>
+              <option value="Data Science & Analytics">Data Science & Analytics</option>
+              <option value="Product Management">Product Management</option>
+              <option value="DevOps & Cloud">DevOps & Cloud</option>
+              <option value="Finance & Accounting">Finance & Accounting</option>
+              <option value="Design & UX">Design & UX</option>
+              <option value="Marketing & Sales">Marketing & Sales</option>
+              <option value="Other">Other (Custom Discipline)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="custom-field-group" class="form-group" style="display: none; margin-bottom: 1.25rem;">
+          <label for="custom-career-field">Custom Career Discipline</label>
+          <input type="text" id="custom-career-field" class="form-control" placeholder="e.g. Healthcare Informatics, Embedded Systems" maxlength="100">
+        </div>
+
+        <!-- Optional Job Description / Responsibilities Context -->
+        <div class="form-group" style="margin-bottom: 1.75rem;">
+          <label for="profession-desc">
+            Job Description or Key Responsibilities (Optional)
+          </label>
+          <textarea id="profession-desc" class="form-control" rows="3" maxlength="5000" placeholder="Paste specific job requirements or role expectations to benchmark your resume against..."></textarea>
+          <span class="form-hint">Gemini checks for exact matches against this job context without hallucinating unverified experience.</span>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="analyze-btn" class="btn btn-primary" style="padding: 0.85rem 2rem; font-size: 1rem; width: 100%; justify-content: center;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span id="analyze-btn-text">Analyze Resume</span>
+        </button>
+      </form>
+
+      <!-- Analysis Progress Box -->
+      <div id="progress-box" style="display: none; margin-top: 2rem; padding: 1.5rem; background: var(--card-subtle); border-radius: var(--radius-lg); border: 1px solid var(--border);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span id="progress-status-label" style="font-weight: 600; font-size: 0.92rem; color: #ffffff;">Analyzing resume...</span>
+          <span id="progress-percentage" style="font-weight: 700; font-size: 0.85rem; color: var(--info-blue);">25%</span>
+        </div>
+        <div class="progress-bar-container">
+          <div id="progress-bar-fill" class="progress-bar-fill" style="width: 25%;"></div>
+        </div>
+        <p id="progress-sub-label" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.4rem;">
+          Extracting text and verifying document integrity...
+        </p>
+      </div>
+    </div>
+
+    <!-- Security & Privacy Disclaimer -->
+    <div style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.25rem; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" style="flex-shrink: 0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>
+        <strong>Fact-Preservation Guarantee:</strong> We do not invent dates, metrics, or employers. Gemini evaluates only verifiable skills and formatting, ensuring your resume remains 100% truthful.
+      </span>
+    </div>
+
+    <footer>
+      <span>TalentFlow AI • AI Resume & Mock Interview Platform</span>
+    </footer>
+  </div>
+
+  <script type="module" src="/js/resume-analyzer.js?v=2"></script>
+</body>
+</html>

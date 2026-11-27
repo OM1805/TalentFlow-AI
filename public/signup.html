@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — TalentFlow AI</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/vendor/supabase.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav" id="main-nav">
+      <a href="/index.html" class="nav-brand">
+        <span class="logo-dot"></span>
+        TalentFlow AI
+      </a>
+      <div class="nav-links">
+        <a href="/index.html" class="nav-link">Dashboard</a>
+        <a href="/resume-analyzer.html" class="nav-link">Resume Analyzer</a>
+        <a href="/interview.html" class="nav-link">Mock Interview</a>
+        <a href="/history.html" class="nav-link">Activity History</a>
+      </div>
+      <div class="nav-auth-group">
+        <a href="/login.html" class="nav-link">Log In</a>
+        <a href="/signup.html" class="btn btn-primary" style="padding: 0.4rem 0.9rem; font-size: 0.85rem;">Sign Up</a>
+      </div>
+    </nav>
+
+    <!-- Centered Auth Form Card -->
+    <div class="auth-container">
+      <div class="card" style="padding: 2.25rem 2rem;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+          <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); margin-bottom: 1rem;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          </div>
+          <h1 style="font-size: 1.65rem; font-weight: 700; color: #ffffff; margin-bottom: 0.35rem;">Create Account</h1>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">Join TalentFlow AI to track your progress and interview sessions</p>
+        </div>
+
+        <div id="auth-alert" class="alert" style="display: none;"></div>
+
+        <form id="signup-form" novalidate>
+          <div class="form-group">
+            <label for="fullname">Full Name</label>
+            <input type="text" id="fullname" name="fullname" class="form-control" placeholder="e.g. Sarah Connor" maxlength="100" autocomplete="name" autofocus>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" required autocomplete="email">
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password">
+          </div>
+
+          <div class="form-group">
+            <label for="confirm-password">Confirm Password</label>
+            <input type="password" id="confirm-password" name="confirm-password" class="form-control" placeholder="Repeat your password" minlength="6" required autocomplete="new-password">
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn btn-primary btn-block" style="margin-top: 1.5rem; padding: 0.75rem;">
+            <span id="btn-text">Sign Up</span>
+            <div id="btn-spinner" class="spinner" style="display: none; width: 16px; height: 16px;"></div>
+          </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); font-size: 0.9rem; color: var(--text-muted);">
+          Already have an account?
+          <a href="/login.html" id="login-link" style="color: var(--info-blue); font-weight: 600; text-decoration: none; margin-left: 0.25rem;">Sign In</a>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>TalentFlow AI • AI Resume & Mock Interview Platform</span>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { renderNavigation, redirectIfAuthenticated, signUp } from "/js/auth.js?v=2";
+    import { showToast } from "/js/toast.js?v=2";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      // 1. Render standard top navigation
+      await renderNavigation("signup");
+
+      // 2. Redirect if already signed in
+      const isAuthed = await redirectIfAuthenticated();
+      if (isAuthed) return;
+
+      const params = new URLSearchParams(window.location.search);
+      const redirectTarget = params.get("redirect");
+      if (redirectTarget) {
+        const loginLink = document.getElementById("login-link");
+        if (loginLink) {
+          loginLink.href = `/login.html?redirect=${encodeURIComponent(redirectTarget)}`;
+        }
+      }
+
+      const form = document.getElementById("signup-form");
+      const alertEl = document.getElementById("auth-alert");
+      const submitBtn = document.getElementById("submit-btn");
+      const btnText = document.getElementById("btn-text");
+      const btnSpinner = document.getElementById("btn-spinner");
+      const nameInput = document.getElementById("fullname");
+      const emailInput = document.getElementById("email");
+      const pwdInput = document.getElementById("password");
+      const confirmPwdInput = document.getElementById("confirm-password");
+
+      let isSubmitting = false;
+
+      function setSubmittingState(submitting) {
+        isSubmitting = submitting;
+        submitBtn.disabled = submitting;
+        nameInput.disabled = submitting;
+        emailInput.disabled = submitting;
+        pwdInput.disabled = submitting;
+        confirmPwdInput.disabled = submitting;
+        btnText.style.display = submitting ? "none" : "inline";
+        btnSpinner.style.display = submitting ? "inline-block" : "none";
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+        setSubmittingState(true);
+
+        alertEl.style.display = "none";
+
+        const fullName = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const password = pwdInput.value;
+        const confirmPassword = confirmPwdInput.value;
+
+        if (!email || !password) {
+          setSubmittingState(false);
+          alertEl.className = "alert alert-error";
+          alertEl.textContent = "Please fill in all required fields.";
+          alertEl.style.display = "flex";
+          return;
+        }
+
+        if (password.length < 6) {
+          setSubmittingState(false);
+          alertEl.className = "alert alert-error";
+          alertEl.textContent = "Password must be at least 6 characters long.";
+          alertEl.style.display = "flex";
+          return;
+        }
+
+        if (password !== confirmPassword) {
+          setSubmittingState(false);
+          alertEl.className = "alert alert-error";
+          alertEl.textContent = "Passwords do not match. Please re-enter.";
+          alertEl.style.display = "flex";
+          return;
+        }
+
+        try {
+          const data = await signUp(email, password, fullName);
+
+          if (data?.session) {
+            // Instant session (auto-confirm enabled in Supabase)
+            showToast("Account created successfully!", "success");
+            const destination = redirectTarget || "/index.html";
+            setTimeout(() => {
+              window.location.href = destination;
+            }, 350);
+          } else {
+            // Email confirmation required
+            setSubmittingState(false);
+
+            alertEl.className = "alert alert-success";
+            alertEl.innerHTML = `
+              <div>
+                <strong>Registration successful!</strong><br>
+                Please check <em>${email}</em> for a confirmation link to activate your account, then sign in.
+              </div>
+            `;
+            alertEl.style.display = "flex";
+            showToast("Confirmation email sent!", "info");
+          }
+        } catch (err) {
+          console.error("Signup failed:", err);
+          setSubmittingState(false);
+
+          const errorMsg = err.message || "Failed to create account. Please try again.";
+          const errLower = errorMsg.toLowerCase();
+
+          if (errLower.includes("rate limit") || err.status === 429 || err.code === 429 || errLower.includes("over_email_send_rate_limit")) {
+            alertEl.className = "alert alert-error";
+            alertEl.innerHTML = `
+              <div>
+                <strong>Email Rate Limit Reached:</strong><br>
+                The email verification service has reached its rate limit. Please wait a few minutes before trying again, or <a href="/login.html" style="color: inherit; text-decoration: underline; font-weight: 600;">Sign In</a> if your account was already created.
+              </div>
+            `;
+            alertEl.style.display = "flex";
+            showToast("Email rate limit reached. Please wait a few minutes.", "error");
+          } else if (errLower.includes("already registered") || errLower.includes("user already exists")) {
+            alertEl.className = "alert alert-error";
+            alertEl.innerHTML = `
+              <div>
+                <strong>Account Already Exists:</strong> An account with this email address already exists. <a href="/login.html" style="color: inherit; text-decoration: underline; font-weight: 600;">Click here to Sign In</a>.
+              </div>
+            `;
+            alertEl.style.display = "flex";
+            showToast("Account already exists. Please log in.", "error");
+          } else {
+            alertEl.className = "alert alert-error";
+            alertEl.textContent = errorMsg;
+            alertEl.style.display = "flex";
+            showToast(errorMsg, "error");
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
